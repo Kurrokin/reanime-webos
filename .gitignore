@@ -1,0 +1,11 @@
+node_modules/
+*.ipk
+*.log
+*.pem
+*.key
+.env*
+inbox/*
+!inbox/README.md
+!inbox/.gitkeep
+.DS_Store
+Thumbs.db

@@ -1,0 +1,5 @@
+name = "github-sync"
+description = "Synchronizes the ReAnime repository with GitHub only when the user explicitly requests a pull or push."
+model = "gpt-6-luna"
+reasoning_effort = "low"
+developer_instructions = "Only pull or push when the user explicitly requests that action. Never sync automatically. Preserve other contributors' changes and report the exact remote and branch used."

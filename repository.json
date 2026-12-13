@@ -1,0 +1,36 @@
+{
+  "paging": {
+    "page": 1,
+    "count": 1,
+    "maxPage": 1,
+    "itemsTotal": 1,
+    "prevUrl": null,
+    "nextUrl": null
+  },
+  "packages": [
+    {
+      "id": "io.github.kurrokin.reanime",
+      "title": "ReAnime",
+      "iconUri": "https://raw.githubusercontent.com/Kurrokin/reanime-webos/main/app/largeIcon.png",
+      "manifestUrl": "https://raw.githubusercontent.com/Kurrokin/reanime-webos/main/release.json",
+      "manifest": {
+        "id": "io.github.kurrokin.reanime",
+        "version": "1.0.0",
+        "type": "web",
+        "title": "ReAnime",
+        "appDescription": "Unofficial TV client for ReAnime with three layouts, a watchlist and episode updates.",
+        "iconUri": "https://raw.githubusercontent.com/Kurrokin/reanime-webos/main/app/largeIcon.png",
+        "sourceUrl": "https://github.com/Kurrokin/reanime-webos",
+        "rootRequired": false,
+        "ipkUrl": "https://github.com/Kurrokin/reanime-webos/releases/download/v1.0.0/io.github.kurrokin.reanime_1.0.0_all.ipk",
+        "ipkHash": {
+          "sha256": "2474ee99705cb2bfa08826ca039f4a9f21bcf502443e449ff24284d6ffac9160"
+        },
+        "ipkSize": 57312
+      },
+      "pool": "main",
+      "category": "video",
+      "shortDescription": "Unofficial TV client for ReAnime with three layouts, a watchlist and episode updates."
+    }
+  ]
+}

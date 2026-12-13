@@ -1,0 +1,8 @@
+{
+  "id": "io.github.kurrokin.reanime.service",
+  "services": [{
+    "name": "io.github.kurrokin.reanime.service",
+    "description": "Read public ReAnime pages and check published versions",
+    "commands": [{"name":"read","public":true}]
+  }]
+}
