@@ -9,7 +9,7 @@ const sourceUrl='https://github.com/Kurrokin/reanime-webos';
 const raw='https://raw.githubusercontent.com/Kurrokin/reanime-webos/main/';
 const iconUri=raw+'app/largeIcon.png';
 const manifest={
- id,version,type,title,appDescription:'Unofficial TV client for ReAnime with three layouts, a watchlist and episode updates.',
+ id,version,type,title,appDescription:'Unofficial TV client for ReAnime with six home layouts, three episode views, local watchlists and episode updates.',
  iconUri,sourceUrl,rootRequired:false,ipkUrl:sourceUrl+'/releases/download/v'+version+'/'+file,
  ipkHash:{sha256:createHash('sha256').update(bytes).digest('hex')},ipkSize:bytes.length
 };

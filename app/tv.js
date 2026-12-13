@@ -1,9 +1,12 @@
 'use strict';
 const $=s=>document.querySelector(s);
 const app=$('#app'), overlay=$('#overlay'), player=$('#player');
-const repo='https://github.com/Kurrokin/reanime-webos', version='1.0.0';
+const repo='https://github.com/Kurrokin/reanime-webos', version='1.0.4';
 const domains=['reanime.cz','reanime.bz','reanime.wtf','reanime.to'];
 const paths={
+  episodes:'M4 5h16v11H4zM7 20h10',previous:'M5 5v14m14-14-11 7 11 7z',skip:'M19 5v14M5 5l11 7-11 7z',
+  mute:'M3 9h4l5-4v14l-5-4H3zM16 9l6 6m0-6-6 6',
+  gear:'M9 3l.6-1h4.8l.6 2 2.1.9 1.9-.6 2 3.5-1.5 1.5.5 2.1 2 1v3.2l-2.3.7-1 1.6.4 2-3.4 2-1.6-1.5-2.1.4-1.4 1.2-3.5-1.7.1-2.3-1.7-1.5-2.4-.2-1-4 2-1.2.6-2.1-1.1-1.7 2.5-3.1 2 .6L9 3M15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0',
   refresh:'M20 10a8 8 0 1 0-1.7 7M20 4v6h-6',play:'M6 4v16L20 12z',pause:'M8 5v14M16 5v14',search:'M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0m-2 6 6 6',
   plus:'M12 4v16M4 12h16',check:'M4 12l5 5L20 6',back:'M15 5l-7 7 7 7',next:'M9 5l7 7-7 7',
   close:'M5 5l14 14M5 19L19 5',globe:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M2 12h20M12 2c-5 5-5 15 0 20 5-5 5-15 0-20',
@@ -13,12 +16,12 @@ const paths={
   info:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M12 11v6m0-10v.4'
 };
 const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="'+(k==='play'?'currentColor':'none')+'" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>';
-const logo='<div class="brand"><svg viewBox="0 0 48 48" fill="currentColor"><path d="M3 9Q3 3 9 6L37 21Q43 24 37 27L9 42Q3 45 3 39L3 31L18 24L3 17Z"/><path d="M22 5L44 17V10L34 5Z" opacity=".65"/></svg>ReAnime</div>';
+
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clean=x=>String(x||'').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();
 function load(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}}
 function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{notify('TV storage is full')}}
-const cfg=Object.assign({theme:'Midnight',layout:'Cinema',host:domains[0],lang:'dub',size:50,auto:true,skip:false,titles:'English',embed:true},load('preferences',{}));
+const cfg=Object.assign({theme:'Midnight',layout:'Cinema',episodeLayout:'Classic',bar:'Server & soundtrack',host:domains[0],lang:'dub',size:50,auto:true,autoplay:true,skip:false,titles:'English'},load('preferences',{}));
 let refreshTask,foregroundTimer,scanGeneration=0;
 let updatesList=load('newTitles',[]),lastSync=load('lastSync',0);
 let host=cfg.host, saved=load('saved',[]), historyList=load('recent',[]);
@@ -69,7 +72,7 @@ const head=t=>'<div class="kicker">'+esc(t)+'</div>';
 const empty=(h,t)=>'<div class="empty"><h2>'+esc(h)+'</h2><p>'+esc(t)+'</p></div>';
 const chosen=(a,label,on)=>btn(a,esc(label),'btn chip '+(on?'selected':''));
 function header(clear=false){
-  return '<header class="'+(clear?'':'solid')+'">'+logo+'<nav>'+['Home','Discover','Schedule','Library','More'].map(p=>btn('page:'+p,p,state.page===p?'active':'')).join('')+'</nav><div class="tools">'+round('search','search','Search')+round('refresh','refresh','Refresh catalog and episodes')+round('web','globe','Open ReAnime website')+round('settings','settings','Settings')+'</div></header>';
+  return '<header class="'+(clear?'':'solid')+'"><nav>'+['Home','Discover','Schedule','Library','More'].map(p=>btn('page:'+p,p,state.page===p?'active':'')).join('')+'</nav><div class="tools">'+round('search','search','Search')+round('refresh','refresh','Refresh catalog and episodes')+round('web','globe','Open ReAnime website')+round('settings','settings','Settings')+'</div></header>';
 }
 function reduceAnime(a){const {anime_id,title,cover_image,banner_image,season_year,format,average_score,subbed,dubbed,anilist_id,mal_id,episode}=a;return {anime_id,title,cover_image,banner_image,season_year,format,average_score,subbed,dubbed,anilist_id,mal_id,episode}}
 function toggle(a){
@@ -86,7 +89,7 @@ function hero(a,detail=false){
   if(!detail&&desc.length>160)desc=desc.slice(0,158).replace(/\s+\S*$/,'')+'…';
   const playable=detail?state.data.episodes.some(e=>e.play):a.can_watch;
   return '<section class="hero">'+img(banner(a),'art')+'<div class="shade"></div><div class="copy"><div class="kicker">'+(detail?esc(a.status||'Series'):icon('trend')+' Trending now')+'</div><h1 class="clamp '+(name.length>25?'long':'')+'">'+esc(name)+'</h1>'+meta(a)+'<p class="desc">'+esc(desc)+'</p><div class="actions">'+
-  (playable?btn('watch',icon('play')+(resume?' Resume E'+resume.n:state.ep?' Watch E'+state.ep:' Watch now'),'btn primary'):'')+btn('save',saveLabel(a))+ (detail?btn('siteEpisode',icon('external')+' Browser'):btn('details',icon('info')+' Details'))+'</div></div>'+
+  (playable?btn('watch',icon('play')+(resume?' Resume E'+resume.n:state.ep?' Watch E'+state.ep:' Watch now'),'btn primary'):'')+btn('save',saveLabel(a))+ (detail?'':btn('details',icon('info')+' Details'))+'</div></div>'+
   (detail?'':'<div class="pips">'+homeData.trending.slice(0,5).map((x,i)=>btn('slide:'+i,'',i===(state.slide||0)?'on':'',title(x))).join('')+'</div>')+'</section>';
 }
 function card(a,wide=false){
@@ -98,6 +101,7 @@ const grid=items=>'<div class="grid">'+items.map(x=>card(x)).join('')+'</div>';
 function current(){return state.page==='Detail'?state.data.anime:homeData?.trending[state.slide||0]}
 function home(){
   const d=homeData;
+  if(['Netflix','Prime Video','Apple TV'].includes(cfg.layout))return streamingHome(d);
   if(cfg.layout==='Gallery'){
     const names=['Trending','Latest episodes','New arrivals','Coming soon'],tab=state.tab||0;
     return header()+'<main class="wrap"><h1>Browse anime</h1><div class="actions">'+names.map((t,i)=>chosen('tab:'+i,t,i===tab)).join('')+'</div>'+grid([d.trending,d.latest_aired,d.new_on_site,d.upcoming][tab])+'</main>';
@@ -108,19 +112,35 @@ function home(){
   }
   return header(true)+'<main>'+hero(current())+rail('Continue watching',historyList,true)+rail('New since your last visit',updatesList,true)+rail('Latest episodes',d.latest_aired,true)+rail('Trending now',d.trending)+rail('New arrivals',d.new_on_site)+rail('Coming soon',d.upcoming)+'</main>';
 }
+function streamingHome(d){
+  const heroView=hero(current()),recent=rail('Continue watching',historyList,true),fresh=rail('New releases',updatesList,true);
+  const ranked=()=>'<section class="shelf"><div class="shelf-head"><h2>Top 10 today</h2></div><div class="rail ranked">'+d.trending.slice(0,10).map((x,i)=>'<div class="rankItem"><b>'+(i+1)+'</b>'+card(x)+'</div>').join('')+'</div></section>';
+  if(cfg.layout==='Netflix')return header(true)+'<main>'+heroView+recent+ranked()+fresh+rail('Just added',d.new_on_site)+rail('Latest episodes',d.latest_aired,true)+rail('Worth the wait',d.upcoming)+'</main>';
+  if(cfg.layout==='Prime Video'){
+    const tabs=['For you','TV series','Movies','English dub','New releases'];
+    return header()+'<main class="hub"><div class="channels">'+tabs.map((t,i)=>chosen('channel:'+i,t,i===0)).join('')+'</div>'+heroView+recent+fresh+rail('Latest episodes',d.latest_aired,true)+rail('Popular series',d.trending,true)+rail('Recently added',d.new_on_site)+rail('Coming soon',d.upcoming)+'</main>';
+  }
+  return '<div class="sideHome">'+header(true)+'<main>'+heroView+rail(historyList.length?'Up next':'Up next · Latest episodes',historyList.length?historyList:d.latest_aired,true)+fresh+rail('Top picks',d.trending,true)+rail('New series',d.new_on_site)+rail('Coming soon',d.upcoming)+'</main></div>';
+}
 const preview=a=>img(cover(a),'poster')+'<h2 class="clamp">'+esc(title(a))+'</h2>'+meta(a)+'<p class="clamp">'+esc(clean(a.description))+'</p>';
+function episodeButton(e){
+  const audio=e.d&&(cfg.lang==='dub'||!e.s)?'Dub':e.s?'Sub':'';
+  const tag=[e.filler?'Filler':'',audio].filter(Boolean).join(' · ');
+  const number=esc(e.n),name=e.t||'Episode '+e.n;
+  return btn('episode:'+e.n,'<b>'+number+'</b><span>'+esc(name)+'</span><small>'+esc(tag)+'</small>'+icon(e.play?'play':'external'),'line',['Episode '+e.n,e.t,tag].filter(Boolean).join(' · '));
+}
 function details(){
   const {anime:a,episodes:eps}=state.data, start=state.start||0;
   const groups=eps.length>24?'<div class="actions">'+btn('chunk:-1',icon('back'),'round','Previous episodes')+btn('ranges',(start+1)+' – '+Math.min(start+24,eps.length),'btn chip')+btn('chunk:1',icon('next'),'round','Next episodes')+'</div>':'';
   return header(true)+'<main class="detail">'+hero(a,true)+'<section class="episodes"><div class="row"><h2>Episodes <small> &nbsp;'+eps.length+'</small></h2>'+groups+btn('audio',cfg.lang==='dub'?'English dub':'Original audio','btn chip')+'</div>'+
-    (eps.length?'<div class="list">'+eps.slice(start,start+24).map(e=>btn('episode:'+e.n,'<b>'+esc(e.n)+'</b><span>'+esc(e.t||'Episode '+e.n)+'</span><small>'+(e.filler?'Filler · ':'')+(e.d?'Dub':'Sub')+'</small>'+icon(e.play?'play':'external'),'line')).join('')+'</div>':'<p>Check the website for release dates and availability.</p>')+'</section>'+rail('Related titles',a.relations?.filter(o=>o.anime_id))+'</main>';
+    (eps.length?'<div class="list episode'+esc(cfg.episodeLayout)+'">'+eps.slice(start,start+24).map(episodeButton).join('')+'</div>':'<p>Check the website for release dates and availability.</p>')+'</section>'+rail('Related titles',a.relations?.filter(o=>o.anime_id))+'</main>';
 }
 function discover(){
   const f=state.filters||{},d=state.data,offset=state.offset||0;
   return '<h1>Discover</h1><div class="actions"><input id="query" maxlength="90" type="search" placeholder="Search anime" aria-label="Search anime" value="'+esc(f.q||'')+'">'+btn('submit',icon('search')+' Search','btn primary')+btn('filters',icon('settings')+' Filters')+btn('random','Surprise me')+btn('reset','Reset')+'</div>'+
     (d?'<p>'+d.total+' results &nbsp; '+esc(Object.values(f).filter(Boolean).join(' · '))+'</p>'+grid(d.results)+'<div class="actions">'+(offset?btn('prev','Previous'):'')+(d.total>offset+d.results.length?btn('next','Next page'):'')+'</div>':'');
 }
-const links=[['Full website','home'],['Sign in & account settings','profile/preferences'],['Watch2gether','watch2gether'],['Leaderboard','leaderboard'],['Requests','requests'],['Guides','guides'],['Support','support'],['Random anime','random']];
+const links=[['Full website','home'],['Watch2gether','watch2gether'],['Leaderboard','leaderboard'],['Requests','requests'],['Guides','guides'],['Support','support'],['Random anime','random']];
 function content(){
   const p=state.page,d=state.data;
   if(p==='Home')return home();
@@ -138,16 +158,31 @@ function focus(el,scroll=true){
   el.focus({preventScroll:true});
   if(!scroll)return;
   const r=el.getBoundingClientRect(),m=el.closest('main'),rail=el.closest('.rail');
-  if(rail){const side=innerWidth*.046;if(r.left<side)rail.scrollLeft+=r.left-side;if(r.right>innerWidth-side)rail.scrollLeft+=r.right-innerWidth+side}
+  if(rail){const side=innerWidth*.046,left=rail.getBoundingClientRect().left+side;if(r.left<left)rail.scrollLeft+=r.left-left;if(r.right>innerWidth-side)rail.scrollLeft+=r.right-innerWidth+side}
   if(m){
     if(el.closest('.hero'))m.scrollTop=0;
+    else if(el.closest('.episodes .row'))m.scrollTop=Math.max(0,m.scrollTop+r.top-innerHeight*.22);
+    else if(el.closest('.episodes .list')){
+      const row=$('.episodes .row'),top=$('header').offsetHeight+row.offsetHeight+innerWidth*.006;
+      if(r.top<top||r.bottom>innerHeight*.96){
+        // Align the first visible row under the pinned range and audio controls.
+        let first=el;
+        while(first.previousElementSibling&&r.bottom-first.previousElementSibling.getBoundingClientRect().top<innerHeight*.73-top)first=first.previousElementSibling;
+        m.scrollTop+=first.getBoundingClientRect().top-top;
+      }
+    }
     else if(r.bottom>innerHeight*.95||r.top<innerHeight*.13)m.scrollTop+=r.top+r.height/2-innerHeight*.54;
   }else if(!el.closest('header'))el.scrollIntoView({block:'nearest',inline:'nearest'});
   if(el.closest('header')&&$('main'))$('main').scrollTop=0;
 }
 function render(target){
-  document.body.className=cfg.theme==='Liquid Glass'?'glass':'';
+  document.body.className=(cfg.theme==='Aurora Liquid Glass'?'glass aurora':cfg.theme==='Liquid Glass'?'glass':'')+' '+({Netflix:'theater','Prime Video':'prime','Apple TV':'lounge'}[cfg.layout]||'');
   app.innerHTML=content();
+  const detail=$('main.detail');
+  if(detail){
+    const nav=$('header'),episodes=$('.episodes');
+    detail.addEventListener('scroll',()=>nav.classList.toggle('solid',episodes.getBoundingClientRect().top<=nav.offsetHeight+1),{passive:true});
+  }
   const sel=target&&Array.from(app.querySelectorAll('button')).find(b=>b.dataset.action===target);
   focus(sel||app.querySelector('main .primary,main button,.split button,main input')||app.querySelector('button'),!!sel);
 }
@@ -271,16 +306,26 @@ function closeSheet(){
   if(!overlay.innerHTML)return;
   overlay.innerHTML='';if(sheetFocus?.isConnected)focus(sheetFocus);sheetFocus=null;
 }
-function settings(sel){
-  sheet('Settings',head('Appearance')+setting('layout','Home layout',cfg.layout)+setting('theme','Theme',cfg.theme)+setting('titles','Title language',cfg.titles)+
-  head('Playback')+setting('audio','Soundtrack',cfg.lang==='dub'?'English':'Original')+setting('size','Subtitle size','50% setup')+setting('auto','Play next episode',cfg.auto?'On':'Off')+setting('skip','Skip intro & outro',cfg.skip?'On':'Off')+setting('embed','Playback mode',cfg.embed?'Embedded':'Browser')+
-  head('Connection')+setting('domains','ReAnime domain',host)+setting('refresh','Refresh catalog',lastSync?new Date(lastSync).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):'')+setting('web','Open website')+
-  head('ReAnime '+version)+setting('updates','Check for updates')+setting('report','Report a bug')+'<p>Unofficial TV client. My list and playback history are stored on this TV.</p>',sel);
+let expanded='';
+function settings(sel,open){
+  expanded=open??(sel?expanded:'');
+  const toggleLabel=k=>cfg[k]?'On':'Off';
+  const groups=[
+    ['Appearance',cfg.layout+' · '+cfg.theme,setting('layout','Home layout',cfg.layout)+setting('episodeLayout','Episode layout',cfg.episodeLayout)+setting('bar','Playback bar',cfg.bar)+setting('theme','Theme',cfg.theme)+setting('titles','Title language',cfg.titles)],
+    ['Playback',cfg.lang==='dub'?'English dub':'Original audio',setting('audio','Soundtrack',cfg.lang==='dub'?'English':'Original')+setting('size','Subtitle size','50% setup')+setting('autoplay','Auto play',toggleLabel('autoplay'))+setting('auto','Auto next episode',toggleLabel('auto'))+setting('skip','Skip intro & outro',toggleLabel('skip'))],
+    ['Connection',host,setting('domains','ReAnime domain',host)+setting('refresh','Refresh catalog',lastSync?new Date(lastSync).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):'')+setting('web','Open website')],
+    ['About','Version '+version,setting('updates','Check for updates')+setting('report','Report a bug')+'<p>Unofficial TV client. Your local list and viewing history stay on this TV.</p>']
+  ];
+  const items=groups.map(([name,summary,content])=>{
+    const on=expanded===name;
+    return '<div class="group '+(on?'expanded':'')+'"><button aria-expanded="'+on+'" class="setting category" data-action="section:'+name+'"><span>'+name+'<small>'+esc(summary)+'</small></span>'+icon('next')+'</button>'+(on?'<div class="subSettings">'+content+'</div>':'')+'</div>';
+  }).join('');
+  sheet('Settings',items,sel||'section:'+(open||'Appearance'));
 }
 function options(name,key,items,value){
   sheet(name,items.map((v,i)=>btn(key+':'+i,esc(v||'Any')+(value===v?icon('check'):''),'setting '+(value===v?'selected':''))).join(''),key+':'+Math.max(0,items.indexOf(value)));
 }
-const choices={layout:['Cinema','Gallery','Spotlight'],theme:['Midnight','Liquid Glass'],titles:['English','Romaji'],lang:['English dub','Original audio'],size:[50,75,90,100,110,125,150,175,200]};
+const choices={episodeLayout:['Classic','List','Grid'],bar:['Server & soundtrack','Server only','Soundtrack only','Hide both'],layout:['Cinema','Gallery','Spotlight','Netflix','Prime Video','Apple TV'],theme:['Midnight','Liquid Glass','Aurora Liquid Glass'],titles:['English','Romaji'],lang:['English dub','Original audio'],size:[50,75,90,100,110,125,150,175,200]};
 const filters={genre:['','Action','Adventure','Comedy','Drama','Fantasy','Horror','Mystery','Romance','Sci-Fi','Slice of Life','Sports','Supernatural','Thriller'],format:['','TV','MOVIE','OVA','ONA','SPECIAL'],season:['','WINTER','SPRING','SUMMER','FALL'],year:['',...Array.from({length:65},(_,i)=>String(new Date().getFullYear()+1-i))],audio:['','dub','sub'],status:['','RELEASING','FINISHED','NOT_YET_RELEASED']};
 function filterSheet(){
   state.filters={...state.filters,q:$('#query').value.trim()};
@@ -310,104 +355,336 @@ function send(command,value){
   if(frame)frame.contentWindow.postMessage({command,value},'https://flixcloud.cc');
 }
 function storeProgress(){
-  if(!watch||!(watch.time>0))return;
+  if(!watch||watch.reloading||!(watch.time>0))return;
   state.ep=null;
   const {a,n,time,durationSec}=watch;
   historyList=[{...reduceAnime(a),n,time,durationSec},...historyList.filter(x=>x.anime_id!==a.anime_id)].slice(0,36);
   save('recent',historyList);
 }
+function disposePlayer(){
+  ++serial;storeProgress();clearTimeout(controlsTimer);clearInterval(ticker);watch=null;
+  player.className='';player.innerHTML='';
+}
 function endPlayer(){
-  ++serial;storeProgress();clearTimeout(controlsTimer);clearInterval(ticker);watch=null;player.innerHTML='';
-  if(state.page==='Detail'&&state.ready)render('watch');
+  const number=watch?.n;
+  disposePlayer();
+  if(state.page==='Detail'&&state.ready){
+    const index=state.data.episodes.findIndex(e=>e.n===number);
+    state.start=Math.max(0,Math.floor(index/24)*24);
+    render('episode:'+number);
+    app.classList.add('returned');setTimeout(()=>app.classList.remove('returned'),320);
+  }
+}
+function confirmStop(){
+  if(!watch||watch.closing)return;
+  if(!player.querySelector('iframe')||player.querySelector('.transitionView:not(.leaving)'))return endPlayer();
+  watch.closing={play:watch.playing};
+  send('pause');clearTimeout(controlsTimer);
+  player.insertAdjacentHTML('beforeend','<div class="confirmPlayer"><section role="dialog" aria-label="Leave episode"><h2>Leave this episode?</h2><p>Episode '+watch.n+' · '+stamp(watch.time)+' watched</p><div class="actions">'+btn('stay',icon('play')+' Stay','btn primary')+btn('leave','Back to episodes')+'</div></section></div>');
+  focus(player.querySelector('[data-action="stay"]'),false);
+}
+function stay(){
+  const resume=watch.closing.play;
+  watch.closing=null;$('.confirmPlayer')?.remove();
+  if(resume)send('play');
+  focusTimeline();showControls();
+}
+function focusTimeline(){
+  if(watch){watch.row='timeline';focus(player.querySelector('.track'),false)}
 }
 function showControls(){
-  if(!watch||!$('.controls'))return;
-  const c=$('.controls');
-  c.classList.remove('hide');
-  if(!c.contains(document.activeElement))focus(c.querySelector('[data-action="toggle"]'),false);
+  const c=player.querySelector('.controls');
+  if(!watch||!c||watch.quality||watch.closing)return;
+  c.classList.remove('hide');player.classList.remove('quiet');
+  if(!player.contains(document.activeElement)||document.activeElement.tagName==='IFRAME')focusTimeline();
   clearTimeout(controlsTimer);
-  controlsTimer=setTimeout(()=>{if(watch?.playing)c.classList.add('hide')},4700);
+  controlsTimer=setTimeout(()=>{
+    if(watch?.playing&&!watch.quality&&!watch.closing){
+      c.classList.add('hide');player.classList.add('quiet');clearPreview();focusTimeline();
+    }
+  },4700);
+}
+function timeline(){
+  return '<button type="button" class="track" data-action="timeline" role="slider" aria-label="Seek through episode" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" aria-disabled="true">'+
+    '<span class="groove"><span id="elapsed"></span><span class="hoverLine"></span></span><span class="timeTip"></span></button>';
+}
+function drawTime(seconds){
+  const bar=player.querySelector('.track');
+  if(!bar||!watch?.durationSec)return;
+  const total=watch.durationSec;
+  $('#clock').textContent=stamp(seconds)+' / '+stamp(total);
+  $('#elapsed').style.width=Math.min(100,100*seconds/total)+'%';
+  bar.setAttribute('aria-disabled','false');
+  bar.setAttribute('aria-valuemax',Math.floor(total));
+  bar.setAttribute('aria-valuenow',Math.floor(seconds));
+  bar.setAttribute('aria-valuetext',stamp(seconds)+' of '+stamp(total));
+}
+function jump(target){
+  if(!watch?.durationSec||!Number.isFinite(target)||watch.reloading)return;
+  const seconds=Math.min(watch.durationSec-.1,Math.max(0,target));
+  watch.seek=0;
+  watch.time=seconds;
+  send('seek',seconds);
+  drawTime(seconds);
+  showControls();
+}
+function pointerTime(event){
+  const bar=event.target.closest('.track');
+  if(!bar||!watch?.durationSec)return;
+  const r=bar.getBoundingClientRect();
+  const ratio=Math.max(0,Math.min(1,(event.clientX-r.left)/r.width));
+  const time=ratio*watch.durationSec;
+  bar.style.setProperty('--hover',ratio*100+'%');
+  bar.querySelector('.timeTip').textContent=stamp(time);
+  bar.classList.add('previewing');
+  watch.previewTime=time;
+  return time;
+}
+function clearPreview(){
+  if(watch)watch.previewTime=undefined;
+  player.querySelector('.track')?.classList.remove('previewing');
 }
 function controls(){
   const w=watch;
-  return '<div class="controls"><div class="row"><h2>'+esc(title(w.a))+' · E'+w.n+'</h2><small id="clock">Starting…</small></div><div class="track"><div id="elapsed" style="width:0"></div></div><div class="actions">'+btn('stop',icon('back')+' Episodes')+btn('rewind','−10s')+btn('toggle',icon('pause'),'btn primary','Play or pause')+btn('forward','+10s')+btn('nextEpisode','Next '+icon('next'))+btn('sound',icon('sound')+' Sound')+btn('playerLang',w.lang==='dub'?'English':'Original')+btn('playerBrowser',icon('external')+' Browser')+'</div></div>';
+  const compact=(a,k,name)=>btn(a,icon(k),'compact',name);
+  const toggle=(k,name)=>btn('quick:'+k,'<span></span>'+name,'quick '+(cfg[k]?'enabled':''),name);
+  return '<div class="topControls"><div class="row">'+compact('stop','back','Back to episodes')+'<div class="nowPlaying"><h2>'+esc(title(w.a))+'</h2><small>Episode '+w.n+' &nbsp; '+esc(w.label)+'</small></div>'+
+    toggle('autoplay','Auto play')+toggle('auto','Auto next')+toggle('skip','Auto skip')+'</div></div>'+
+    '<div class="controls">'+timeline()+
+    '<div class="actions">'+compact('previousEpisode','previous','Previous episode')+compact('toggle','play','Play or pause')+compact('nextEpisode','skip','Next episode')+
+    compact('sound','sound','Mute or unmute')+'<small id="clock">Loading…</small><div class="gap"></div>'+
+    btn('rewind','−10s','compact textControl')+btn('forward','+10s','compact textControl')+btn('skipAhead','+30s','compact textControl')+
+    (w.alternate&&['Server & soundtrack','Server only'].includes(cfg.bar)?btn('server',esc(w.source.name),'compact textControl','Switch video server'):'')+
+    (['Server & soundtrack','Soundtrack only'].includes(cfg.bar)?btn('playerLang',w.lang==='dub'?'English':'Original','compact textControl'):'')+
+    compact('playerSettings','gear','Player settings')+'</div>'+
+    '<div class="hint" aria-live="polite"></div></div><div class="upNext" hidden></div>';
 }
-async function startEpisode(n){
-  if(watch)endPlayer();
+function playbackRow(row){
+  if(!watch)return;
+  if(row==='top'&&$('.upNext')&&!$('.upNext').hidden)row='next';
+  watch.row=row;
+  const target=row==='next'?'.upNext [data-action="cancelNext"]':row==='top'?'[data-action="stop"]':row==='bottom'?'[data-action="toggle"]':'.track';
+  focus(player.querySelector(target),false);
+}
+function playerSettingsContent(){
+  const w=watch;
+  const entry=(key,label,value)=>btn(key,'<span>'+esc(label)+'</span><small>'+esc(value)+'</small>'+icon('next'),'playOption');
+  return '<section class="qualityPanel" role="dialog" aria-label="Player settings">'+
+    '<div class="qualityCopy"><h2>Player settings</h2>'+
+    '<p>Use the pointer on the gear for quality, subtitles and playback speed.</p>'+
+    btn('applyQuality','Apply & return'+icon('check'),'playOption')+
+    entry('playerLang','Soundtrack',w.lang==='dub'?'English':'Original')+
+    (w.alternate?entry('server','Video server',w.source.name):'<div class="playOption">Video server<small>'+esc(w.source.name)+'</small></div>')+
+    btn('playerBrowser','<span>Open in browser</span>'+icon('external'),'playOption browserLink')+
+    '</div><div class="gearGuide">Player settings '+icon('next')+'</div></section>';
+}
+function menuKeys(event){
+  const k=event.keyCode;
+  event.preventDefault();
+  if(k===13){if(!event.repeat)document.activeElement?.click();return}
+  const list=Array.from(player.querySelectorAll('.qualityPanel button'));
+  const i=list.indexOf(document.activeElement);
+  if(k===38||k===40)focus(list[Math.max(0,Math.min(list.length-1,i+(k===40?1:-1)))],false);
+}
+function transitionView(a,e){
+  return '<div class="transitionView">'+img(banner(a),'transitionArt')+'<div class="transitionCopy">'+head('Episode '+e.n)+'<h2>'+esc(title(a))+'</h2><p>'+esc(e.t||'')+'</p><div class="actions"><div class="spinner"></div>'+btn('stop','Cancel','btn chip')+'</div></div></div>';
+}
+function revealEpisode(){
+  const cover=player.querySelector('.transitionView');
+  if(!cover||cover.classList.contains('leaving'))return;
+  cover.classList.add('leaving');setTimeout(()=>cover.remove(),320);
+  focusTimeline();showControls();
+}
+function checkNext(){
+  if(!watch||watch.closing||watch.quality||watch.reloading||!watch.durationSec)return;
+  const pane=player.querySelector('.upNext'),left=watch.durationSec-watch.time;
+  if(!pane)return;
+  if(left>12){pane.hidden=true;watch.nextCanceled=false;if(watch.row==='next')focusTimeline();return}
+  const next=state.data.episodes.find(e=>e.n>watch.n&&e.play);
+  if(!next||watch.nextCanceled||!cfg.auto){pane.hidden=true;if(watch.row==='next')focusTimeline();return}
+  if(pane.hidden){
+    pane.innerHTML='<small></small><strong>'+esc(next.t||'Episode '+next.n)+'</strong><div class="actions">'+btn('nextEpisode',icon('play')+' Play next','btn chip primary')+btn('cancelNext','Cancel','btn chip')+'</div>';
+    pane.hidden=false;
+  }
+  pane.querySelector('small').textContent='Up next · Episode '+next.n+' in '+Math.max(0,Math.ceil(left))+'s';
+  if(left<=.5&&watch.playing)advance();
+}
+// A pointer can click the provider's own gear through the TV bar. Its
+// cross-origin menu stays in the frame, next to the TV-specific controls.
+function openPlayerSettings(){
+  if(!watch||watch.quality||watch.closing)return;
+  if(!watch.durationSec||watch.reloading){notify('Wait for the episode to load');return}
+  watch.quality={time:watch.time,playing:watch.playing};
+  clearPreview();clearTimeout(controlsTimer);
+  send('pause');
+  player.classList.add('choosing');
+  player.insertAdjacentHTML('beforeend',playerSettingsContent());
+  focus(player.querySelector('[data-action="applyQuality"]'),false);
+}
+function closePlayerSettings(){
+  const position=watch.quality;
+  player.querySelector('.qualityPanel')?.remove();
+  player.classList.remove('choosing');
+  watch.quality=null;
+  return position;
+}
+function finishQuality(){
+  const position=closePlayerSettings();
+  // A fresh frame applies the player's saved preference and discards buffered video.
+  loadRendition(position.time,position.playing,true);
+}
+function streamURL(source,autoPlay){
+  const version=source.name==='HD-1'?'1':'2';
+  return source.url+'?v='+version+'&autoPlay='+autoPlay+'&skI='+cfg.skip+'&skO='+cfg.skip+'&a='+(source.lang==='dub'?1:0);
+}
+function loadRendition(time,play,retry){
+  const old=player.querySelector('iframe');
+  if(!old)return;
+  const fresh=old.cloneNode(false);
+  fresh.src=streamURL(watch.source,true);
+  watch.seek=time;
+  watch.pauseAfterSeek=!play;
+  watch.playing=false;
+  watch.reloading=true;
+  watch.pausedStart=false;
+  old.replaceWith(fresh);
+  player.classList.add('restoring');
+  focusTimeline();showControls();
+  const active=watch;
+  setTimeout(()=>{
+    if(watch!==active||!watch.reloading||!fresh.isConnected)return;
+    if(retry&&watch.alternate){
+      switchServer(true);
+    }else{
+      watch.reloading=false;player.classList.remove('restoring');showControls();
+      notify('Unable to resume. Try Play or use Open in browser in Player settings.');
+    }
+  },13000);
+}
+function switchServer(recover=false){
+  if(!watch.alternate)return;
+  const {source,alternate}=watch;
+  watch.source=alternate;watch.alternate=source;
+  const selector=player.querySelector('[data-action="server"]');
+  if(selector)selector.textContent=alternate.name;
+  const play=watch.reloading?!watch.pauseAfterSeek:watch.playing||(!watch.durationSec&&!watch.pausedStart);
+  loadRendition(watch.time||watch.seek||0,play,false);
+  notify((recover?'Stream unavailable. Trying ':'Switching to ')+alternate.name);
+}
+
+async function startEpisode(n,continuous=false){
+  const muted=watch?.muted||false;
+  if(watch)disposePlayer();
   const a=current(),e=state.data.episodes.find(o=>o.n===n);
-  if(!e||!e.play||!cfg.embed)return browser(epPath(a,n));
+  if(!e||!e.play){notify('This episode is unavailable.');return}
   const id=++serial;
-  watch={a,n,time:0,durationSec:0,playing:false};
-  player.innerHTML='<div class="center"><div class="spinner"></div><p>Opening episode '+esc(n)+'</p>'+btn('stop','Cancel','btn')+'</div>';focus(player.querySelector('button'));
+  watch={a,n,time:0,durationSec:0,playing:false,muted,label:e.t||'',row:'timeline',pausedStart:!cfg.autoplay&&!continuous};
+  player.innerHTML=transitionView(a,e);focus(player.querySelector('button'));
   try{
     const {servers}=await read({kind:'embed',anilist:a.anilist_id||a.anilist,mal:a.mal_id||a.mal,ep:n});
     if(id!==serial||!watch)return;
-    const server=servers.find(s=>s.lang===cfg.lang)||servers[0];
+    const server=servers.find(s=>s.lang===cfg.lang&&s.name==='HD-2')||servers.find(s=>s.lang===cfg.lang)||servers[0];
     if(!server||!/^https:\/\/flixcloud\.cc\/e\/[a-z0-9]+$/i.test(server.url))throw Error('Use the website for this episode');
     const lang=watch.lang=server.lang;
+    watch.source=server;
+    watch.alternate=servers.find(s=>s.lang===lang&&s.name!==server.name&&/^HD-[12]$/.test(s.name)&&/^https:\/\/flixcloud\.cc\/e\/[a-z0-9]+$/i.test(s.url));
     if(lang!==cfg.lang)notify('Selected audio unavailable. Playing available track.');
     const resume=historyList.find(o=>o.anime_id===a.anime_id&&o.n===n);
     watch.seek=resume&&resume.time<resume.durationSec-20?resume.time:0;
-    const src=server.url+'?v=2&autoPlay=true&skI='+cfg.skip+'&skO='+cfg.skip+'&a='+(lang==='dub'?1:0);
-    player.innerHTML='<div class="reveal" aria-hidden="true"></div><iframe title="Episode player" tabindex="-1" allow="autoplay; fullscreen" allowfullscreen sandbox="allow-scripts allow-same-origin allow-presentation" src="'+esc(src)+'"></iframe>'+controls();
+    const src=streamURL(server,!watch.pausedStart);
+    player.insertAdjacentHTML('beforeend','<div class="reveal" aria-hidden="true"></div><iframe title="Episode player" tabindex="-1" allow="autoplay; fullscreen \'none\'; picture-in-picture \'none\'; display-capture \'none\'" sandbox="allow-scripts allow-same-origin allow-presentation" src="'+esc(src)+'"></iframe>'+controls());
     showControls();
     let ticks=0;
     ticker=setInterval(()=>{
-      if(!watch)return;
+      if(!watch||watch.quality||watch.closing)return;
       send('getTime');send('getStatus');ticks++;
+      if(ticks===10)revealEpisode();
       if(ticks%8===0)storeProgress();
-      if(ticks===18&&!watch.time){showControls();notify('Stream stalled. Try Browser or another domain.')}
+      if(ticks===13&&!watch.reloading&&!watch.durationSec&&watch.alternate)switchServer(true);
+      if(ticks===28&&!watch.time&&!watch.pausedStart&&!watch.durationSec){showControls();notify('Stream stalled. Open playback settings for browser playback.')}
     },1000);
   }catch(err){
     if(id!==serial)return;
-    player.innerHTML='<div class="center"><h2>Open this episode on ReAnime</h2><p>The embedded player is unavailable.</p><div class="actions">'+btn('playerBrowser',icon('external')+' Play in browser','btn primary')+btn('stop','Back to episodes')+'</div></div>';focus(player.querySelector('button'));
+    player.innerHTML='<div class="center"><h2>Episode unavailable</h2><p>Try another episode or open the site.</p><div class="actions">'+btn('stop','Back to episodes','btn primary')+btn('playerBrowser','Open in browser '+icon('external'))+'</div></div>';focus(player.querySelector('button'));
   }
 }
 function advance(){
   const next=state.data.episodes.find(e=>e.n>watch.n&&e.play);
-  if(next)startEpisode(next.n);else notify('No later episode available');
+  if(next)startEpisode(next.n,true);else notify('No later episode available');
 }
 addEventListener('message',ev=>{
-  if(!watch||ev.origin!=='https://flixcloud.cc'||ev.source!==player.querySelector('iframe')?.contentWindow)return;
+  if(!watch||watch.quality||ev.origin!=='https://flixcloud.cc'||ev.source!==player.querySelector('iframe')?.contentWindow)return;
   const d=ev.data;if(!d)return;
   if(d.playerStatus){
     if(d.playerStatus==='Playing'&&!watch.playing){
-      watch.playing=true;showControls();send('unmute');
-      if(watch.seek>3){send('seek',watch.seek);watch.seek=0}
+      watch.playing=true;if(!watch.closing)revealEpisode();showControls();send(watch.muted?'mute':'unmute');
+      if(watch.closing||watch.pausedStart||document.hidden){send('pause');watch.pausedStart=false}
+      if(watch.seek>0){send('seek',watch.seek);watch.seek=0}
+      if(watch.reloading){
+        watch.reloading=false;
+        player.classList.remove('restoring');
+        if(watch.pauseAfterSeek){watch.pauseAfterSeek=false;send('pause')}
+      }
     }
-    if(d.playerStatus==='Paused'||d.playerStatus==='Ended')watch.playing=false;
+    if(d.playerStatus==='Paused'||d.playerStatus==='Ended'){
+      if(watch.playing)showControls();
+      watch.playing=false;
+    }
     const t=player.querySelector('[data-action="toggle"]');if(t)t.innerHTML=icon(watch.playing?'pause':'play');
-    if(d.playerStatus==='Ended'&&cfg.auto&&watch.time>0)advance();
+    if(d.playerStatus==='Ended'&&cfg.auto&&!watch.nextCanceled&&watch.time>0&&!watch.closing)advance();
   }
-  if(Number.isFinite(d.currentTime)&&d.duration>0&&$('#clock')){
+  if(!watch.reloading&&Number.isFinite(d.currentTime)&&Number.isFinite(d.duration)&&d.duration>0&&$('#clock')){
     watch.time=d.currentTime;watch.durationSec=d.duration;
-    $('#clock').textContent=stamp(watch.time)+' / '+stamp(d.duration);
-    $('#elapsed').style.width=(100*watch.time/d.duration)+'%';
+    if(watch.pausedStart&&!watch.playing){revealEpisode()}
+    drawTime(watch.time);checkNext();
   }
 });
 function back(){
   if(overlay.innerHTML)return closeSheet();
-  if(watch)return endPlayer();
+  if(watch?.quality)return finishQuality();
+  if(watch?.closing)return stay();
+  if(watch)return confirmStop();
   if(document.activeElement?.id==='query'){document.activeElement.blur();focus($('[data-action="submit"]'));return}
   ++serial;
   if(stack.length){state=stack.pop();render(state.focus)}
   else if(state.page!=='Home')navigate('Home',{},'root');
   else if($('main')?.scrollTop>5){$('main').scrollTop=0;focus($('main button'))}
-  else if(window.webOS?.platformBack)window.webOS.platformBack();
-  else window.close();
+  else sheet('Exit ReAnime?','<p>You can resume your episodes from Library.</p>'+setting('close','Keep browsing')+setting('quitApp','Exit app'));
 }
 function action(key){
   const [a,v,w]=key.split(':');
   if(watch){
+    if(watch.quality){
+      if(a==='applyQuality')return finishQuality();
+      if(a==='playerBrowser')return browser(epPath(watch.a,watch.n));
+      if(a!=='playerLang'&&a!=='server')return;
+      if(a==='server'&&!watch.alternate)return;
+      closePlayerSettings();
+    }
+    if(watch.closing){if(a==='stay')stay();if(a==='leave')endPlayer();return}
     showControls();
     switch(a){
-      case 'stop':return endPlayer();
-      case 'toggle':send(watch.playing?'pause':'play');return;
-      case 'rewind':case 'forward':send('seek',Math.max(0,watch.time+(a==='rewind'?-10:10)));return;
-      case 'sound':send('unmute');return;
+      case 'server':return switchServer();
+      case 'playerSettings':return openPlayerSettings();
+      case 'quick':{
+        cfg[v]=!cfg[v];save('preferences',cfg);
+        player.querySelector('[data-action="quick:'+v+'"]').classList.toggle('enabled',cfg[v]);
+        if(v==='skip')send('updatePreferences',{skipIntro:cfg.skip,skipOutro:cfg.skip});
+        checkNext();return
+      }
+      case 'previousEpisode':{
+        const prev=state.data.episodes.filter(e=>e.n<watch.n&&e.play).pop();
+        if(prev)startEpisode(prev.n,true);else notify('This is the first episode');return
+      }
+      case 'skipAhead':return jump(watch.time+30);
+      case 'cancelNext':watch.nextCanceled=true;$('.upNext').hidden=true;focusTimeline();return;
+      case 'timeline':return jump(watch.previewTime);
+      case 'stop':return confirmStop();
+      case 'toggle':watch.pausedStart=false;send(watch.playing?'pause':'play');return;
+      case 'rewind':case 'forward':return jump(watch.time+(a==='rewind'?-10:10));
+      case 'sound':watch.muted=!watch.muted;send(watch.muted?'mute':'unmute');player.querySelector('[data-action="sound"]').innerHTML=icon(watch.muted?'mute':'sound');return;
       case 'nextEpisode':return advance();
-      case 'playerLang':cfg.lang=watch.lang==='dub'?'sub':'dub';save('preferences',cfg);return startEpisode(watch.n);
-      case 'playerBrowser':send('pause');return browser(epPath(watch.a,watch.n));
+      case 'playerLang':cfg.lang=watch.lang==='dub'?'sub':'dub';save('preferences',cfg);return startEpisode(watch.n,true);
     }
     return;
   }
@@ -418,19 +695,22 @@ function action(key){
     case 'web':return browser(state.page==='Detail'?epPath(current(),resumeNumber()):state.page==='Discover'?'/search?q='+encodeURIComponent($('#query')?.value||''):'/'+({News:'news',Community:'community',Schedule:'schedule'}[state.page]||'home'));
     case 'open':return browser('/'+v);
     case 'close':return closeSheet();
+    case 'quitApp':return window.close();
     case 'settings':return settings();
+    case 'section':return settings('section:'+v,expanded===v?'':v);
+    case 'channel':if(v==='0')return navigate('Home',{},'root');return navigate('Discover',{filters:[{},{format:'TV'},{format:'MOVIE'},{audio:'dub'},{sort:'latest'}][+v]});
     case 'report':return report();
     case 'updates':return updates();
     case 'releases':return browser(repo+'/releases/latest');
     case 'brew':return launch('org.webosbrew.hbchannel',{launchMode:'addRepository',url:'https://raw.githubusercontent.com/Kurrokin/reanime-webos/main/repository.json'}).catch(()=>browser(repo+'/releases/latest'));
-    case 'layout':case 'theme':case 'titles':return options(a==='layout'?'Home layout':a==='theme'?'Theme':'Title language','set:'+a,choices[a],cfg[a]);
+    case 'layout':case 'episodeLayout':case 'bar':case 'theme':case 'titles':return options(({layout:'Home layout',episodeLayout:'Episode layout',bar:'Playback bar',theme:'Theme',titles:'Title language'})[a],'set:'+a,choices[a],cfg[a]);
     case 'size':return sheet('Subtitle size','<p>The embedded player controls text size. Use its gear → Subtitle Size → 50% for the smallest captions. The player remembers your choice where storage is available.</p>'+setting('settings','Return to settings'));
     case 'audio':return options('Soundtrack','set:lang',choices.lang,choices.lang[cfg.lang==='dub'?0:1]);
     case 'set':
       cfg[v]=v==='lang'?(+w?'sub':'dub'):choices[v][+w];save('preferences',cfg);closeSheet();
       if(v==='layout')return navigate('Home',{},'root');
-      if(state.ready)render();if(v!=='lang'||state.page!=='Detail')settings(v==='lang'?'audio':v);return;
-    case 'auto':case 'skip':case 'embed':cfg[a]=!cfg[a];save('preferences',cfg);return settings(a);
+      if(state.ready)render(v==='lang'&&state.page==='Detail'?'audio':undefined);if(v!=='lang'||state.page!=='Detail')settings(v==='lang'?'audio':v);return;
+    case 'autoplay':case 'auto':case 'skip':cfg[a]=!cfg[a];save('preferences',cfg);return settings(a);
     case 'domains':return options('ReAnime domain','host',domains,cfg.host);
     case 'host':host=cfg.host=domains[+v];save('preferences',cfg);return navigate('Home',{refresh:true},'root');
     case 'refresh':closeSheet();return refreshCatalog(true);
@@ -442,7 +722,7 @@ function action(key){
       return navigate('Detail',{id:v||current().anime_id,ep:item?.episode?.episode_number});
     }
     case 'watch':return state.page==='Detail'?startEpisode(resumeNumber()):navigate('Detail',{id:current().anime_id,play:true});
-    case 'siteEpisode':return browser(epPath(current(),resumeNumber()));
+
     case 'episode':return startEpisode(+v);
     case 'ranges':return options('Episode range','range',Array.from({length:Math.ceil(state.data.episodes.length/24)},(_,i)=>(24*i+1)+' – '+Math.min(24*i+24,state.data.episodes.length)),(state.start+1)+' – '+Math.min(state.start+24,state.data.episodes.length));
     case 'chunk':case 'range':closeSheet();state.start=Math.min(Math.floor((state.data.episodes.length-1)/24)*24,Math.max(0,a==='range'?+v*24:state.start+24*(+v)));return render(a==='range'?'ranges':key);
@@ -460,6 +740,20 @@ function move(code){
   const el=document.activeElement;
   if(!root.contains(el))return focus(root.querySelector('button'));
   const r=el.getBoundingClientRect(),horizontal=code===37||code===39,sign=code===37||code===38?-1:1;
+  // A pinned range selector can overlap earlier rows. Traverse the actual grid.
+  if(!horizontal&&el.closest('.episodes .list')){
+    const grid=el.parentElement,items=Array.from(grid.children);
+    const columns=getComputedStyle(grid).gridTemplateColumns.split(' ').length;
+    const i=items.indexOf(el),next=i+columns*sign;
+    if(items[next])return focus(items[next]);
+    if(next<0)return focus($('.episodes [data-action="ranges"]')||$('.episodes [data-action="audio"]'));
+    if($('.detail .rail button'))return focus($('.detail .rail button'));
+    return;
+  }
+  if(!horizontal&&el.closest('.episodes .row')){
+    if(sign<0)return focus($('.detail .hero button'));
+    if($('.episodes .line'))return focus($('.episodes .line'));
+  }
   let best,score=Infinity;
   for(const x of root.querySelectorAll('button,input')){
     if(x===el)continue;
@@ -468,7 +762,9 @@ function move(code){
     if(forward<3)continue;
     if(horizontal&&cross>(b.height+r.height)*.46)continue;
     if(!horizontal&&Math.abs(dy)<(b.height+r.height)*.35)continue;
-    if(!horizontal&&el.closest('header')&&x.closest('header'))continue;
+    if(!horizontal&&el.closest('header')&&x.closest('header')&&!el.closest('.sideHome'))continue;
+    if(el.closest('.sideHome header')&&horizontal&&sign===1&&el.closest('nav')&&x.closest('main')&&x.matches('.hero button.primary')){best=x;break}
+    if(!horizontal&&el.closest('.sideHome header')&&!x.closest('header'))continue;
     if(!horizontal&&x.closest('.rail')&&(b.right<0||b.left>innerWidth))continue;
     const dist=forward+cross*(horizontal?1.8:1.15);
     if(dist<score){best=x;score=dist}
@@ -476,6 +772,7 @@ function move(code){
   if(best)focus(best);
 }
 document.addEventListener('focusin',e=>{
+  if(watch&&player.contains(e.target)&&$('.hint'))$('.hint').textContent=e.target.matches('.compact')?e.target.getAttribute('aria-label')||'':'';
   const m=String(e.target.className).match(/preview-(\d+)/);
   if(m&&$('#preview')){
     state.preview=+m[1];const d=homeData;
@@ -490,22 +787,85 @@ document.addEventListener('keydown',ev=>{
     if(k!==40&&k!==38&&!(k===39&&ev.target.selectionEnd===ev.target.value.length))return;
   }
   if(watch){
-    const hidden=$('.controls')?.classList.contains('hide');
+    if(watch.quality)return menuKeys(ev);
+    if(watch.closing){
+      ev.preventDefault();
+      if(k===37||k===39)focus(player.querySelector(k===37?'[data-action="stay"]':'[data-action="leave"]'),false);
+      if(k===13&&!ev.repeat)document.activeElement.click();
+      return;
+    }
+    if(!$('.track')||player.querySelector('.transitionView:not(.leaving)')){
+      if(k===13&&!ev.repeat)document.activeElement.click();
+      if(k>=37&&k<=40)move(k);
+      ev.preventDefault();return;
+    }
+    const hidden=$('.controls').classList.contains('hide');
     showControls();
     if([19,415,413,412,417,10252,32].includes(k)){
-      ev.preventDefault();if(k===19||k===415)send(k===19?'pause':'play');else action(({413:'stop',412:'rewind',417:'forward'})[k]||'toggle');return;
+      ev.preventDefault();
+      if(k===19||k===415){watch.pausedStart=false;send(k===19?'pause':'play')}
+      else action(({413:'stop',412:'rewind',417:'skipAhead'})[k]||'toggle');
+      return;
     }
-    if(hidden&&(k===37||k===39)){ev.preventDefault();action(k===37?'rewind':'forward');return}
+    if(k>=37&&k<=40){
+      ev.preventDefault();clearPreview();
+      if(hidden)focusTimeline();
+      if(k===38||k===40){
+        if(watch.row==='timeline')playbackRow(k===38?'top':'bottom');
+        else focusTimeline();
+      }else if(watch.row==='timeline')action(k===37?'rewind':'forward');
+      else{
+        const row=watch.row==='next'?'.upNext button':watch.row==='top'?'.topControls button':'.controls .actions button';
+        const items=Array.from(player.querySelectorAll(row)),idx=items.indexOf(document.activeElement);
+        focus(items[Math.max(0,Math.min(items.length-1,idx+(k===37?-1:1)))],false);
+      }
+      return;
+    }
+    if(k===13){
+      ev.preventDefault();if(ev.repeat)return;
+      if(hidden)return action('toggle');
+      if(ev.target.matches('.track'))return action(Number.isFinite(watch.previewTime)?'timeline':'toggle');
+      document.activeElement.click();return;
+    }
   }
+
   if(k>=37&&k<=40){ev.preventDefault();move(k)}
   if(k===13){ev.preventDefault();if(!ev.repeat)document.activeElement?.click()}
 });
-document.addEventListener('mousemove',e=>{if(watch&&e.target.closest('.reveal,.controls'))showControls()});
-window.addEventListener('blur',()=>{if(watch)setTimeout(()=>{if(watch&&document.activeElement?.tagName==='IFRAME')focus(player.querySelector('[data-action="toggle"]'),false)},150)});
-document.addEventListener('mouseover',e=>{const b=e.target.closest('button');if(b&&!b.closest('.hide')&&b!==document.activeElement)focus(b,false)});
+document.addEventListener('mousemove',e=>{
+  if(!watch||watch.quality||watch.closing||!e.target.closest('.reveal,.controls,.topControls,.upNext'))return;
+  showControls();if(e.target.closest('.track'))pointerTime(e);else clearPreview();
+});
+player.addEventListener('click',e=>{
+  if(!watch||watch.quality||watch.closing)return;
+  if(e.target.closest('.track')&&(e.detail||e.clientX)){
+    e.stopPropagation();jump(pointerTime(e));
+  }else if(e.target.closest('.reveal')){
+    if($('.controls').classList.contains('hide'))showControls();else action('toggle');
+  }
+});
+window.addEventListener('blur',()=>{
+  const active=watch;
+  if(!active)return;
+  setTimeout(()=>{
+    if(watch!==active||document.activeElement!==player.querySelector('iframe'))return;
+    if(!watch.quality&&!player.classList.contains('quiet'))openPlayerSettings();
+    if(watch.quality)focus(player.querySelector('[data-action="applyQuality"]'),false);
+    else focusTimeline();
+  },150);
+});
+// A stationary pointer must not steal D-pad focus when a grid scrolls or redraws.
+document.addEventListener('mousemove',e=>{
+  const b=e.target.closest('button');
+  if(b&&!b.closest('.hide')&&b!==document.activeElement)focus(b,false);
+});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(b)action(b.dataset.action);else if(e.target===overlay)closeSheet()});
 document.addEventListener('wheel',e=>{const rail=e.target.closest('.rail');if(rail&&Math.abs(e.deltaY)>0){e.preventDefault();rail.scrollLeft+=Math.sign(e.deltaY)*innerWidth*.21}},{passive:false});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(watch){send('pause');storeProgress()}}else onForeground()});
+// Route the platform Back button through the same confirmation and navigation as key events.
+function armBack(){if(!history.state?.tvControls)history.pushState({tvControls:true},'')}
+armBack();
+window.addEventListener('popstate',()=>{armBack();back()});
 window.addEventListener('pagehide',storeProgress);
 window.addEventListener('webOSRelaunch',onForeground);
 window.addEventListener('pageshow',event=>{if(event.persisted)onForeground()});
