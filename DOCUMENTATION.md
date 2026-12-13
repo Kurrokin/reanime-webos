@@ -1,6 +1,6 @@
 # ReAnime for webOS
 
-ReAnime is an unofficial webOS TV client for browsing ReAnime's public catalog and opening episodes. The app version is **1.0.4**. Repository: [Kurrokin/reanime-webos](https://github.com/Kurrokin/reanime-webos).
+ReAnime is an unofficial webOS TV client for browsing ReAnime's public catalog and opening episodes. The app version is **1.0.5**. Repository: [Kurrokin/reanime-webos](https://github.com/Kurrokin/reanime-webos).
 
 ## Data and playback modes
 
@@ -35,13 +35,17 @@ Auto play starts a manually opened episode immediately. Auto next episode advanc
 
 At startup and whenever the app returns to the foreground, it refreshes the catalog and compares it with the saved catalog snapshot. It also checks saved and recently watched titles for newer episodes. Detected additions appear under **Library → New releases**. A top-bar refresh button starts the same check manually.
 
+## Version 1.0.5
+
+Startup shows only a spinner while the home catalog loads. No tests were run for this version.
+
 ## Version 1.0.4 verification status
 
 The emulator and LG C4 both passed the navigation, live 1080p playback and seek checks. See [HANDOFF.md](HANDOFF.md) for the 1.0.4 handoff and historical device results.
 
 ## Install and update
 
-The last public release is [v1.0.4](https://github.com/Kurrokin/reanime-webos/releases/tag/v1.0.4). Install its IPK with webOS Dev Manager or the webOS CLI, for example `ares-install -d <device-name> <release-ipk-path>`. Configure the device with `ares-setup-device` first if it is not already configured.
+The last public release is [v1.0.5](https://github.com/Kurrokin/reanime-webos/releases/tag/v1.0.5). Install its IPK with webOS Dev Manager or the webOS CLI, for example `ares-install -d <device-name> <release-ipk-path>`. Configure the device with `ares-setup-device` first if it is not already configured.
 
 Updates are offered from the in-app update screen. The Homebrew Channel option uses the repository feed at [repository.json](https://raw.githubusercontent.com/Kurrokin/reanime-webos/main/repository.json). Alternatively, download a newer IPK from GitHub Releases and install it with webOS Dev Manager or `ares-install`.
 

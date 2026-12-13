@@ -1,6 +1,6 @@
 # ReAnime for webOS
 
-Unofficial webOS TV client for ReAnime. The current release is **1.0.4**. The catalog uses public site HTML without an API key or app backend. Full-screen playback uses ReAnime’s `/api/flix/` endpoint to locate the embedded player. Tested on the webOS OSE emulator and LG C4.
+Unofficial webOS TV client for ReAnime. The current release is **1.0.5**. The catalog uses public site HTML without an API key or app backend. Full-screen playback uses ReAnime’s `/api/flix/` endpoint to locate the embedded player. Version 1.0.5 shows only a spinner during startup. This release was not tested.
 
 ## Install
 

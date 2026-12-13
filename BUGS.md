@@ -2,7 +2,7 @@
 
 Use [the issue form](https://github.com/Kurrokin/reanime-webos/issues/new?template=bug.yml) for new reports. Include the app and webOS versions, selected mirror, reproduction steps, expected behavior and actual behavior. Omit personal information and credentials.
 
-## Current 1.0.4 status
+## Version 1.0.4 status
 
 - Verified the navigation changes and all three seek buttons on the emulator and LG C4 using inspector input.
 - The app has no in-app account sign-in. Library saves and watch history are local. The general site opens in the external TV browser.

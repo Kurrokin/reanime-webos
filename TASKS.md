@@ -1,5 +1,9 @@
 # ReAnime tasks
 
+## Release · 1.0.5
+
+- [x] Show only the spinner during startup.
+
 ## Release · 1.0.4
 
 - [x] Remove sign-in and account shortcuts from the app.

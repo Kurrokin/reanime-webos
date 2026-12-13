@@ -1,15 +1,15 @@
 {
   "id": "io.github.kurrokin.reanime",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "type": "web",
   "title": "ReAnime",
   "appDescription": "Unofficial TV client for ReAnime with six home layouts, three episode views, local watchlists and episode updates.",
   "iconUri": "https://raw.githubusercontent.com/Kurrokin/reanime-webos/main/app/largeIcon.png",
   "sourceUrl": "https://github.com/Kurrokin/reanime-webos",
   "rootRequired": false,
-  "ipkUrl": "https://github.com/Kurrokin/reanime-webos/releases/download/v1.0.4/io.github.kurrokin.reanime_1.0.4_all.ipk",
+  "ipkUrl": "https://github.com/Kurrokin/reanime-webos/releases/download/v1.0.5/io.github.kurrokin.reanime_1.0.5_all.ipk",
   "ipkHash": {
-    "sha256": "d0ac4538439f23b4ff5178b1e607150906ebb6985111fd4e380fd3e9ec69f7ed"
+    "sha256": "f00b1ac605dd9ae4e6eb4e25c6d41543e55f2ddb79ace1f7f44ad358db2ce306"
   },
-  "ipkSize": 64972
+  "ipkSize": 64990
 }

@@ -1,4 +1,8 @@
-# ReAnime 1.0.4 handoff
+# ReAnime 1.0.5 handoff
+
+The initial Home load now shows only the spinner. Later navigation keeps its existing loading screen. Packaged for GitHub without running tests or deploying to the TV.
+
+## ReAnime 1.0.4 handoff
 
 Installed the 1.0.4 IPK over 1.0.3 on the webOS OSE emulator and LG C4. All 17 Node tests passed.
 

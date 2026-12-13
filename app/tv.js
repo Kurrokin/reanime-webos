@@ -1,7 +1,7 @@
 'use strict';
 const $=s=>document.querySelector(s);
 const app=$('#app'), overlay=$('#overlay'), player=$('#player');
-const repo='https://github.com/Kurrokin/reanime-webos', version='1.0.4';
+const repo='https://github.com/Kurrokin/reanime-webos', version='1.0.5';
 const domains=['reanime.cz','reanime.bz','reanime.wtf','reanime.to'];
 const paths={
   episodes:'M4 5h16v11H4zM7 20h10',previous:'M5 5v14m14-14-11 7 11 7z',skip:'M19 5v14M5 5l11 7-11 7z',
@@ -261,7 +261,13 @@ function onForeground(){
   clearTimeout(foregroundTimer);
   foregroundTimer=setTimeout(()=>{if(!document.hidden&&state.ready)refreshCatalog()},250);
 }
-function loading(){app.innerHTML=header()+'<div class="center"><div class="spinner"></div><p>Connecting to '+esc(host)+'</p></div>';focus(app.querySelector('.active')||app.querySelector('button'))}
+function loading(){
+  const startup=state.page==='Home'&&!homeData;
+  const spinner='<div class="spinner" role="status" aria-label="Loading"></div>';
+  app.innerHTML=(startup?'':header())+'<div class="center">'+spinner+
+    (startup?'':'<p>Connecting to '+esc(host)+'</p>')+'</div>';
+  if(!startup)focus(app.querySelector('.active')||app.querySelector('button'));
+}
 async function navigate(page,extra={},mode='push'){
   closeSheet();
   if(mode==='push'&&state.ready){state.focus=document.activeElement?.dataset.action;stack.push(state);if(stack.length>15)stack.shift()}
