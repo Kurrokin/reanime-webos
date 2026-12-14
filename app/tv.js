@@ -1,7 +1,7 @@
 'use strict';
 const $=s=>document.querySelector(s);
 const app=$('#app'), overlay=$('#overlay'), player=$('#player');
-const repo='https://github.com/Kurrokin/reanime-webos', version='1.0.7';
+const repo='https://github.com/Kurrokin/reanime-webos', version='1.0.8';
 const domains=['reanime.cz','reanime.bz','reanime.wtf','reanime.to'];
 const paths={
   episodes:'M4 5h16v11H4zM7 20h10',previous:'M5 5v14m14-14-11 7 11 7z',skip:'M19 5v14M5 5l11 7-11 7z',
@@ -625,7 +625,7 @@ function checkNext(){
   if(left<=.5&&watch.playing)advance();
 }
 // The player owns the gear and its settings. The TV overlay passes pointer
-// input only to that gear and, while open, to its native menu.
+// input to that gear, then to the native menu and the video behind it.
 function enterSettings(){
   if(!watch||watch.closing||watch.reloading||watch.settings)return;
   clearPreview();clearTimeout(controlsTimer);
@@ -637,12 +637,22 @@ function enterSettings(){
 }
 function leaveSettings(nativeClosed=false){
   if(!watch?.settings)return;
-  watch.settings=false;player.classList.remove('choosing');
+  watch.settings=false;watch.menuTap=null;player.classList.remove('choosing');
   player.querySelector('.menuBoundary')?.remove();
   focusTimeline();showControls();
   // Back cannot directly dismiss a cross-origin menu. Reopen the saved
   // rendition at the current position only on this alternate exit path.
   if(!nativeClosed)loadRendition(watch.time,watch.playing,true);
+}
+// Clicking the video dismisses the provider menu AND toggles playback.
+// Undo just the toggle, using the same frame, buffer and playhead.
+function dismissVideoTap(status){
+  const tap=watch?.menuTap;
+  if(!watch?.settings||!tap||Date.now()>tap.until||document.hidden)return false;
+  if(status!==(tap.playing?'Paused':'Playing'))return false;
+  leaveSettings(true);
+  send(tap.playing?'play':'pause');
+  return true;
 }
 function gearHint(){
   const hint=player.querySelector('.hint');
@@ -748,6 +758,7 @@ addEventListener('message',ev=>{
   if(!watch||ev.origin!=='https://flixcloud.cc'||ev.source!==player.querySelector('iframe')?.contentWindow)return;
   const d=ev.data;if(!d)return;
   if(d.playerStatus){
+    if(dismissVideoTap(d.playerStatus))return;
     if(d.playerStatus==='Playing'&&!watch.playing){
       watch.playing=true;if(!watch.closing)revealEpisode();showControls();send(watch.muted?'mute':'unmute');
       if(watch.closing||watch.pausedStart||document.hidden){send('pause');watch.pausedStart=false}
@@ -977,7 +988,7 @@ document.addEventListener('mousemove',e=>{
 });
 player.addEventListener('click',e=>{
   if(!watch||watch.closing)return;
-  if(watch.settings){e.stopPropagation();leaveSettings();return}
+  if(watch.settings){e.stopPropagation();return}
   if(e.target.closest('.track')&&(e.detail||e.clientX)){
     e.stopPropagation();jump(pointerTime(e));
   }else if(e.target.closest('.reveal')){
@@ -996,11 +1007,15 @@ player.addEventListener('mouseover',e=>{
 window.addEventListener('blur',()=>{
   const active=watch;
   if(!active)return;
-  const gear=active.gearHit;
+  const gear=active.gearHit,wasOpen=active.settings;
+  if(wasOpen){
+    active.menuTap=gear?null:{playing:active.playing,until:Date.now()+1200};
+  }
   setTimeout(()=>{
     if(watch!==active||document.activeElement!==player.querySelector('iframe'))return;
-    if(!watch.settings&&!player.classList.contains('quiet'))enterSettings();
-    else if(watch.settings&&gear)return leaveSettings(true);
+    if(!wasOpen&&!player.classList.contains('quiet'))enterSettings();
+    else if(wasOpen&&watch.settings&&gear)return leaveSettings(true);
+    else if(watch.settings)send('getStatus');
     // Restore webOS key handling without interfering with the pointer click.
     focus(player.querySelector(watch.settings?'[data-action="playerSettings"]':'.track'),false);
   },120);
