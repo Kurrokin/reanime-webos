@@ -1,5 +1,17 @@
 # ReAnime tasks
 
+## Release · 1.0.7
+
+- [x] Add a 650 ms title-card hold menu for Magic Remote OK and pointer input.
+- [x] Include Go to title, My list add/remove, and relevant history actions in order.
+- [x] Distinguish clearing Recently watched history from hiding only in Continue watching.
+- [x] Add Green controls toggle, Yellow audio switch, and Blue subtitle toggle during playback.
+- [x] Verify new menu actions, unchanged short presses, dismissal, and single-title effects on OSE and LG C4 using inspector-simulated inputs.
+- [x] Pass 22 automated tests.
+- [x] Verify Green, Yellow, and Blue playback shortcuts during Overgeared playback on both devices.
+- [x] Publish release 1.0.7.
+- [ ] Verify with a physical Magic Remote.
+
 ## Release · 1.0.6
 
 - [x] Show a black startup background with a small red in-app spinner.

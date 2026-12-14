@@ -282,3 +282,13 @@ header nav{margin-left:-1rem}
 #player.choosing .menuBoundary{position:absolute;z-index:4;bottom:115px;right:6px;width:294px;height:455px}
 #player.choosing .menuBoundary.overGear{bottom:calc(var(--row-center) - 19px);right:95px;width:38px;height:38px}
 #player.choosing .controls [data-action=playerSettings]{background:#20232b;color:var(--hot);border-radius:50%}
+
+/* Title actions share the app's sheet and focus styles. */
+.titleSummary{display:flex;align-items:center;gap:1.45rem;padding:1.2rem 0 1.8rem;margin-bottom:1.15rem;border-bottom:1px solid var(--line)}
+.titleSummary h2{font-size:1.65rem;line-height:1.2;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere;margin:0 0 .45rem}
+.titleSummary small{color:var(--soft);font-size:1.1rem}
+.titleSummary .menuCover{width:6rem;height:9rem;border-radius:.65rem;object-fit:cover;flex-shrink:0}
+.sheet .titleChoice{justify-content:flex-start;align-items:center;gap:1rem;min-height:4rem;font-size:1.23rem}
+.titleChoice svg{flex-shrink:0;width:1.45rem;height:1.45rem}
+button.holding{animation:holdTitle .65s ease-out forwards}
+@keyframes holdTitle{0%,30%{outline-offset:.14rem}100%{outline:solid .22rem var(--hot);outline-offset:.38rem}}

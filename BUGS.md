@@ -2,7 +2,11 @@
 
 Use [the issue form](https://github.com/Kurrokin/reanime-webos/issues/new?template=bug.yml) for new reports. Include the app and webOS versions, selected mirror, reproduction steps, expected behavior and actual behavior. Omit personal information and credentials.
 
-## Version 1.0.6 status
+## Version 1.0.7 status
+
+- All 22 automated tests passed. Inspector-simulated title-card actions and playback color buttons were checked on OSE and LG C4. Physical remote input was not tested. No new defects have been reported.
+
+## Previous release 1.0.6 status
 
 - All 18 automated tests passed. Emulator and LG C4 results are recorded in `HANDOFF.md`.
 - Website fallback is off by default. Website shortcuts and external browser fallback are hidden when disabled. Domain switching and GitHub actions remain available.

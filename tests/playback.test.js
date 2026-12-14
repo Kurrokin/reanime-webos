@@ -115,3 +115,44 @@ test('startup shows the spinner before the first script and uses a black launch 
   assert.deepEqual([image.readUInt32BE(16),image.readUInt32BE(20)],[1920,1080]);
   assert.match(app('index.html').toString(),/class="startup"[^>]*><div class="spinner"><\/div>[^]*<script src="tv.js"/);
 });
+
+test('title menu is ordered and changes with membership and recent history',()=>{
+  const {run}=harness();
+  run("const item={anime_id:'item',title:{english:'Test'}}");
+  const actions=()=>Array.from(run("titleActions(item)").matchAll(/data-action="titleMenu:(\w+)"/g),m=>m[1]);
+  assert.deepEqual(actions(),['open','list']);
+  assert.match(run("titleActions(item)"),/Go to title.*Add to My list/);
+  run("saved=[item];historyList=[{...item,time:123}]");
+  assert.deepEqual(actions(),['open','list','recent','continue']);
+  assert.match(run("titleActions(item)"),/Remove from My list.*Remove from Recently watched.*Remove from Continue watching/);
+  run('historyList[0].hideContinue=true');
+  assert.deepEqual(actions(),['open','list','recent']);
+});
+test('removing Continue watching retains resume. Removing history clears both for one title',()=>{
+  const {run}=harness();
+  run("notify=()=>{};save=()=>{};state.page='Discover';const a={anime_id:'a',time:42},b={anime_id:'b'};saved=[a];historyList=[a,b];menuTitle=a;chooseTitleAction('continue')");
+  assert.equal(run("continueItems().map(x=>x.anime_id).join()"),'b');
+  assert.equal(run('historyList[0].time'),42);
+  run("historyList[0].hideContinue=false;menuTitle=a;chooseTitleAction('recent')");
+  assert.equal(run("historyList.map(x=>x.anime_id).join()"),'b');
+  assert.equal(run("continueItems().map(x=>x.anime_id).join()"),'b');
+  assert.equal(run('saved[0].anime_id'),'a');
+});
+test('color buttons act once per press, only in active playback',()=>{
+  const {run}=harness();
+  run("const prior=player.querySelector, calls=[];let hidden=false;player.querySelector=s=>s==='.controls'?{classList:{contains:()=>hidden}}:prior(s);hideControls=()=>{hidden=true;calls.push('hide')};showControls=()=>{hidden=false;calls.push('show')};swapSoundtrack=()=>calls.push('audio');toggleCaptions=()=>calls.push('captions')");
+  run("for(const keyCode of [404,404,405,406]){remoteColor({keyCode,preventDefault(){}});remoteColor({keyCode,repeat:true,preventDefault(){}})}");
+  assert.equal(run("calls.join()"),'hide,show,audio,captions');
+  assert.equal(run("watch=null;remoteColor({keyCode:405})"),false);
+});
+test('yellow keeps the available server and position, blue uses the player captions shortcut',()=>{
+  const {run,commands}=harness();
+  run("notify=()=>{};const find=player.querySelector;player.querySelector=s=>s.includes('server')?{}:find(s);watch.servers=['dub','sub'].flatMap(lang=>['HD-1','HD-2'].map(name=>({lang,name})));watch.source=watch.servers[1];watch.playing=true;loadRendition=(pos,play)=>{watch.resumed=[pos,play]};swapSoundtrack()");
+  assert.equal(run('watch.source.lang'),'sub');
+  assert.equal(run('watch.source.name'),'HD-2');
+  assert.equal(run('watch.alternate.name'),'HD-1');
+  assert.equal(run('watch.resumed.join()'),'50,true');
+  assert.equal(run('swapSoundtrack();watch.source.lang'),'dub');
+  run('toggleCaptions()');
+  assert.deepEqual(commands.at(-1),['shortcut','captions','https://flixcloud.cc']);
+});

@@ -1,6 +1,6 @@
 # ReAnime for webOS
 
-ReAnime is an unofficial webOS TV client for browsing ReAnime's public catalog and opening episodes. The app version is **1.0.6**. Repository: [Kurrokin/reanime-webos](https://github.com/Kurrokin/reanime-webos). Emulator and LG C4 checks are complete.
+ReAnime is an unofficial webOS TV client for browsing ReAnime's public catalog and opening episodes. The latest release is [1.0.7](https://github.com/Kurrokin/reanime-webos/releases/tag/v1.0.7). Repository: [Kurrokin/reanime-webos](https://github.com/Kurrokin/reanime-webos). It passed 22 automated tests and inspector-driven checks on OSE and LG C4. Physical remote input was not tested.
 
 ## Data and playback modes
 
@@ -26,7 +26,14 @@ The app has no sign-in or account shortcut. Library saves and watch history stay
 | Player settings gear | One pointer click opens the provider's settings directly. |
 | Provider settings | A pointer click on the gear opens them directly. Pointer input is required. Options vary by stream and can include Audio Tracks, subtitles, and quality. |
 | Playback website button | None. It is absent whether website fallback is enabled or not. |
+| Playback remote buttons | Green toggles TV controls. Yellow switches English dub and original audio when available. Blue toggles subtitles. Original audio can be a language other than Japanese. |
 | Back | Confirm before leaving a playing episode or quitting the TV interface. |
+
+## Title-card actions
+
+Hold Magic Remote OK for 650 ms on a focused title or press and hold that title with the pointer. Pointer hover alone does not open the menu. Featured Watch, Details, and My list controls are included. Short presses retain their existing actions.
+
+The menu order is **Go to title**, **Add to My list** or **Remove from My list**, then a relevant history action. Go to title opens the title's main page without playing. **Remove from Recently watched** clears only that title's local history and resume progress and removes it from Continue watching. **Remove from Continue watching** hides it from Home and Up next but keeps history and resume progress until it is played again. Actions affect only the selected title. Back dismisses the menu.
 
 Auto play starts a manually opened episode immediately. Auto next episode advances after a countdown in the last 12 seconds. You can cancel the countdown. Auto skip requests intro and outro skips when the episode has chapter markers.
 
@@ -34,9 +41,9 @@ Auto play starts a manually opened episode immediately. Auto next episode advanc
 
 At startup and whenever the app returns to the foreground, it refreshes the catalog and compares it with the saved catalog snapshot. It also checks saved and recently watched titles for newer episodes. Detected additions appear under **Library → New releases**. A top-bar refresh button starts the same check manually.
 
-## Version 1.0.6
+## Version 1.0.7
 
-Startup uses a black background and small red in-app spinner while the catalog loads. Website fallback is off by default in Connection settings. This hides website shortcuts and external browser fallback while keeping domain switching and GitHub actions. The playback menu has no website button under either setting. Emulator and LG C4 checks are recorded in `HANDOFF.md`.
+The 22 automated tests passed. On OSE and LG C4, inspector-simulated OK holds on focused titles and pointer holds verified title-card menu actions, repeated-OK prevention, action order, My list add/remove, history removal, Continue watching hide, Go to title, Back, and unchanged short press. On both devices, Green toggled controls, Yellow switched English to Native and back while retaining playback position, and Blue toggled subtitles from Off to English. ReAnime streamed Overgeared episode 1 at 1920 × 1080. On OSE, foreground holds were checked on the first card across all six layouts and all rendered title-button bindings. Cinema also checked featured Watch, My list, and Details controls. No physical remote was tested. See `HANDOFF.md` for details.
 
 ## Version 1.0.4 verification status
 
@@ -44,7 +51,7 @@ The emulator and LG C4 both passed the navigation, live 1080p playback and seek 
 
 ## Install and update
 
-The last public release is [v1.0.5](https://github.com/Kurrokin/reanime-webos/releases/tag/v1.0.5). Install its IPK with webOS Dev Manager or the webOS CLI, for example `ares-install -d <device-name> <release-ipk-path>`. Configure the device with `ares-setup-device` first if it is not already configured.
+The latest published release is [v1.0.7](https://github.com/Kurrokin/reanime-webos/releases/tag/v1.0.7). Install its IPK with webOS Dev Manager or the webOS CLI, for example `ares-install -d <device-name> <release-ipk-path>`. Configure the device with `ares-setup-device` first if it is not already configured.
 
 Updates are offered from the in-app update screen. The Homebrew Channel option uses the repository feed at [repository.json](https://raw.githubusercontent.com/Kurrokin/reanime-webos/main/repository.json). Alternatively, download a newer IPK from GitHub Releases and install it with webOS Dev Manager or `ares-install`.
 

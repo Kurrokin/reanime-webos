@@ -1,4 +1,17 @@
-# ReAnime 1.0.6 handoff
+# ReAnime 1.0.7 handoff
+
+Version 1.0.7 is published. The 1.0.6 and earlier notes remain below as historical records.
+
+## New interactions in 1.0.7
+
+- All 22 automated tests passed.
+- On both the webOS OSE emulator and LG C4, inspector-simulated OK holds on focused titles and pointer holds verified the 650 ms title-card menu. Repeated OK did not repeat the action. Tested ordered choices, My list add/remove, history removal, Continue watching hide, Go to title, Back dismissal, and unchanged short-press behavior. Pointer hover alone does not trigger the menu.
+- While ReAnime was foregrounded on OSE, held OK or pointer on the first card in all six home layouts and checked every rendered title button binding. On OSE, Cinema also checked featured Watch, My list, and Details controls. Featured controls were not checked on the LG C4.
+- On both devices, Green toggled TV controls. Yellow switched English to Native and back while preserving playback position. Blue changed subtitles from Off to English.
+- On both devices, real Overgeared episode 1 streamed at 1920 × 1080. No physical Magic Remote was tested.
+- Remove from Recently watched clears that title's history and resume and removes it from Continue watching. Remove from Continue watching only hides it from Home and Up next while retaining history and resume until played again. Actions affect only that title.
+
+## ReAnime 1.0.6 handoff (historical)
 
 Emulator and LG C4 checks are complete for version 1.0.6.
 

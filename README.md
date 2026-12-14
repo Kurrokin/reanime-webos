@@ -1,6 +1,6 @@
 # ReAnime for webOS
 
-Unofficial webOS TV client for ReAnime. The current release is **1.0.6**. The catalog uses public site HTML without an API key or app backend. Full-screen playback uses ReAnime’s `/api/flix/` endpoint to locate the embedded player. Emulator and LG C4 checks are complete for this version.
+Unofficial webOS TV client for ReAnime. The latest release is [1.0.7](https://github.com/Kurrokin/reanime-webos/releases/tag/v1.0.7). The catalog uses public site HTML without an API key or app backend. Full-screen playback uses ReAnime’s `/api/flix/` endpoint to locate the embedded player. Version 1.0.7 passed 22 automated tests and inspector-driven checks on OSE and LG C4. No physical remote was tested.
 
 ## Install
 
@@ -30,6 +30,10 @@ In **Settings → Connection**, **Show website fallback** is off by default. Whe
 The episode bar has −10s, +10s and +30s seeks. Left and Right on the timeline still seek ten seconds. When an alternate server is available, select it directly on the bar. Use the pointer to click the gear once to open the provider's settings. The provider menu contains stream options such as Audio Tracks, subtitles, and quality, depending on the stream. Provider settings require the pointer. English audio is selected by default. The recommended subtitle size is 50%, stored separately by the embedded player. The playback menu has no website button, even when website fallback is enabled. Use Back to leave playback after confirmation.
 
 The app can switch among `reanime.cz`, `reanime.bz`, `reanime.wtf`, and `reanime.to`. GitHub actions remain available whether website fallback is enabled or not. Bug reports open a public GitHub issue draft for review.
+
+Hold Magic Remote OK for 650 ms on a focused title or press and hold that title with the pointer. This opens its action menu. Pointer hover alone does not open it. Featured Watch, Details, and My list controls are included. A short press keeps its existing action. The menu order starts with **Go to title**, then **Add to My list** or **Remove from My list**, followed where relevant by a history action. **Go to title** opens the title page without playing. **Remove from Recently watched** clears that title's local resume history and removes it from Continue watching. **Remove from Continue watching** hides it from Home and Up next while keeping its history and resume position until it is played again. These actions affect only the selected title. Back dismisses the menu.
+
+During playback, Green toggles TV controls, Yellow switches English dub and original audio when available, and Blue toggles subtitles. Original audio can be a language other than Japanese.
 
 On each launch and when the app returns to the foreground, ReAnime refreshes the home feed and checks saved and recently watched titles for newer episodes. Newly detected titles and episodes appear under **Library → New releases**. Use the refresh button in the top bar to check manually.
 
