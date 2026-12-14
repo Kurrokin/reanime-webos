@@ -1,4 +1,20 @@
-# ReAnime 1.0.5 handoff
+# ReAnime 1.0.6 handoff
+
+Emulator and LG C4 checks are complete for version 1.0.6.
+
+## ReAnime 1.0.6 verification
+
+- All 18 automated tests passed. Test totals were counted from the two test files in this repository.
+- On the webOS OSE emulator at 1920 × 1080, website fallback could be switched on and off and its setting persisted. The website shortcut on the error screen was hidden by default.
+- Startup showed the app's black screen and 40px animated red spinner centered at (960, 540). This describes the app screen. No operating system launch frames were observed.
+- Played real Overgeared episode 1 at 1920 × 1080. Inspector pointer input sought to 37%. Switching server preserved the playback position. One pointer click on the gear opened provider settings. Quality → Auto and the Audio Tracks menu both worked.
+- On the LG C4, played real Overgeared episode 1 at 1920 × 1080 with sound unmuted. Pointer gear → Quality → Auto and Audio Tracks → Native/English worked. A timeline click at 37% reached 526 seconds against a 525-second target. Switching HD-2 to HD-1 resumed near 529 seconds. Back from gear restored the timeline, Right sought +10 seconds, and exit confirmation worked.
+- The LG C4 website fallback toggle and preference persistence passed. The default-hidden error shortcut was checked on the emulator only. Pointer and key inputs were simulated through the inspector.
+- On the LG C4, player geometry matched the previous full-screen layout. The timeline margins were 65.27 pixels and its center was at Y 953.31. Play/pause was 61.44 pixels centered at Y 1012.81.
+
+The website fallback is off by default in Settings → Connection. When disabled, website shortcuts and external browser fallback are hidden. Domain switching and GitHub actions remain available. The playback menu never includes a website button. Alternate server selection is on the playback bar. Provider settings open directly with one pointer click on the gear. Language shortcuts and playback bar appearance preferences are removed.
+
+## ReAnime 1.0.5 handoff (historical)
 
 The initial Home load now shows only the spinner. Later navigation keeps its existing loading screen. Packaged for GitHub without running tests or deploying to the TV.
 

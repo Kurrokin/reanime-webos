@@ -2,7 +2,15 @@
 
 Use [the issue form](https://github.com/Kurrokin/reanime-webos/issues/new?template=bug.yml) for new reports. Include the app and webOS versions, selected mirror, reproduction steps, expected behavior and actual behavior. Omit personal information and credentials.
 
-## Version 1.0.4 status
+## Version 1.0.6 status
+
+- All 18 automated tests passed. Emulator and LG C4 results are recorded in `HANDOFF.md`.
+- Website fallback is off by default. Website shortcuts and external browser fallback are hidden when disabled. Domain switching and GitHub actions remain available.
+- There is no website button in the playback menu, whether fallback is enabled or not.
+- Provider settings require pointer input. The gear opens the provider settings directly, and available options vary by stream.
+- The playback bar includes direct server switching when an alternate is available. Separate language shortcut and playback bar appearance preferences are removed.
+
+## Historical Version 1.0.4 status
 
 - Verified the navigation changes and all three seek buttons on the emulator and LG C4 using inspector input.
 - The app has no in-app account sign-in. Library saves and watch history are local. The general site opens in the external TV browser.

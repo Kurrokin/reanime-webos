@@ -1,5 +1,16 @@
 # ReAnime tasks
 
+## Release · 1.0.6
+
+- [x] Show a black startup background with a small red in-app spinner.
+- [x] Add website fallback under Settings → Connection, off by default.
+- [x] Hide website shortcuts and external browser fallback when the option is disabled while retaining mirror switching and GitHub actions.
+- [x] Keep the playback menu free of a website button under either fallback setting.
+- [x] Put alternate server selection directly on the playback bar and remove language shortcut and bar appearance settings.
+- [x] Open provider settings with one pointer click on the gear. Keep pointer input for provider options.
+- [x] Pass the 18 automated tests and verify website fallback persistence, startup spinner, Overgeared playback, seeking, server switch, and provider settings on OSE.
+- [x] Verify 1.0.6 on the physical LG C4 and record results in `HANDOFF.md`.
+
 ## Release · 1.0.5
 
 - [x] Show only the spinner during startup.

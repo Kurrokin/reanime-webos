@@ -1,6 +1,6 @@
 # ReAnime for webOS
 
-Unofficial webOS TV client for ReAnime. The current release is **1.0.5**. The catalog uses public site HTML without an API key or app backend. Full-screen playback uses ReAnime’s `/api/flix/` endpoint to locate the embedded player. Version 1.0.5 shows only a spinner during startup. This release was not tested.
+Unofficial webOS TV client for ReAnime. The current release is **1.0.6**. The catalog uses public site HTML without an API key or app backend. Full-screen playback uses ReAnime’s `/api/flix/` endpoint to locate the embedded player. Emulator and LG C4 checks are complete for this version.
 
 ## Install
 
@@ -23,13 +23,13 @@ node --test tests/*.test.js
 
 ## Use
 
-In Settings, expand **Appearance** to choose the episode layout and playback bar. Episode layout options are **Classic** (two columns, default), **List** (one column), and **Grid** (six columns). Playback bar options are **Server & soundtrack** (default), **Server only**, **Soundtrack only**, and **Hide both**. The Library contains local saved titles and viewing history. There is no sign-in or account shortcut in the app. The globe opens the ReAnime website in the external TV browser.
+The app opens on a black background with a small red spinner while the catalog loads. The Library contains local saved titles and viewing history. There is no sign-in or account shortcut in the app.
 
-The episode header shows the count, range and soundtrack preference. The preferred available track is labeled **Dub** or **Sub**, with the other available track used as a fallback. Left and Right on the timeline seek ten seconds. The playback bar has −10s, +10s and +30s buttons. Click the gear with the pointer to open quality, subtitles and the other player controls. **Apply & return** restores the previous playback state. **Soundtrack** and **Video server** are also available, with **Open in browser** last. Video server is display-only when only one server is available. Pressing OK on the D-pad while the gear is selected opens the companion with guidance to point at the highlighted gear. Use Back to leave playback after confirmation.
+In **Settings → Connection**, **Show website fallback** is off by default. When off, website shortcuts and external browser fallbacks are hidden. Domain switching and GitHub actions remain available. When enabled, website shortcuts and external browser fallbacks appear. Neither setting adds a website button to the playback menu.
 
-English audio is selected by default. The recommended subtitle size is 50%. Check it under **Player settings → Subtitle Size** on a new installation. The embedded player stores this preference separately. General site features, including account access, are available in the external TV browser. Its controls are managed by the website.
+The episode bar has −10s, +10s and +30s seeks. Left and Right on the timeline still seek ten seconds. When an alternate server is available, select it directly on the bar. Use the pointer to click the gear once to open the provider's settings. The provider menu contains stream options such as Audio Tracks, subtitles, and quality, depending on the stream. Provider settings require the pointer. English audio is selected by default. The recommended subtitle size is 50%, stored separately by the embedded player. The playback menu has no website button, even when website fallback is enabled. Use Back to leave playback after confirmation.
 
-The app can switch among `reanime.cz`, `reanime.bz`, `reanime.wtf`, and `reanime.to`. Bug reports open a public GitHub issue draft for review.
+The app can switch among `reanime.cz`, `reanime.bz`, `reanime.wtf`, and `reanime.to`. GitHub actions remain available whether website fallback is enabled or not. Bug reports open a public GitHub issue draft for review.
 
 On each launch and when the app returns to the foreground, ReAnime refreshes the home feed and checks saved and recently watched titles for newer episodes. Newly detected titles and episodes appear under **Library → New releases**. Use the refresh button in the top bar to check manually.
 

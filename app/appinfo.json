@@ -1,6 +1,6 @@
 {
   "id": "io.github.kurrokin.reanime",
-  "version": "1.0.5",
+  "version": "1.0.6",
   "vendor": "Kurrokin",
   "type": "web",
   "main": "index.html",
@@ -10,6 +10,11 @@
   "iconColor": "#101018",
   "resolution": "1920x1080",
   "disableBackHistoryAPI": false,
-  "requiredACG": ["application.launcher", "activity.operation"],
-  "transparent": false
+  "requiredACG": [
+    "application.launcher",
+    "activity.operation"
+  ],
+  "transparent": false,
+  "splashBackground": "launch.png",
+  "splashColor": "#000000"
 }

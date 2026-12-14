@@ -62,18 +62,13 @@ test('one TV toolbar has one timeline and one settings control',()=>{
   assert.deepEqual(skips,[['rewind','−10s'],['forward','+10s'],['skipAhead','+30s']]);
   assert.doesNotMatch(toolbar,/quality|captions|\+85s|playerBrowser|provider|returnTV|screenshot|picture.in.picture|fullscreen/i);
 });
-test('Open in browser appears once and last in playback settings for both server states',()=>{
+test('provider settings open without a second dialog or browser control',()=>{
   const {run}=harness();
-  for(const alternate of [true,false]){
-    const html=run("watch.lang='dub';watch.source={name:'HD-2'};watch.alternate="+alternate+";playerSettingsContent()");
-    const actions=Array.from(html.matchAll(/data-action="([^"]+)"/g),m=>m[1]);
-    assert.equal(actions.at(-1),'playerBrowser');
-    assert.equal(actions.filter(id=>id==='playerBrowser').length,1);
-    assert.equal(actions.includes('server'),alternate);
-    assert.ok(actions.includes('applyQuality')&&actions.includes('playerLang'));
-    assert.match(html,/Video server<.*HD-2/);
-    assert.doesNotMatch(html,/screenshot|picture.in.picture|fullscreen/i);
-  }
+  run("watch.a={title:{english:'Test'}};cfg.showFallback=true");
+  assert.match(run('controls()'),/data-action="playerSettings"/);
+  assert.doesNotMatch(run('controls()'),/playerBrowser|playerLang|data-action="web"/);
+  assert.equal(run('typeof playerSettingsContent'),'undefined');
+  assert.equal(run('typeof enterSettings'),'function');
 });
 
 test('only the forward skip button changes the timeline by 30 seconds',()=>{
@@ -81,16 +76,12 @@ test('only the forward skip button changes the timeline by 30 seconds',()=>{
   run("action('skipAhead');action('forward');action('rewind')");
   assert.deepEqual(commands.map(x=>x[1]),[80,90,80]);
 });
-test('bar visibility does not remove options from player settings',()=>{
+test('server selector returns whenever an alternate exists, including after upgrades',()=>{
   const {run}=harness();
-  run("watch.a={title:{english:'Test'}};watch.lang='sub';watch.source={name:'HD-1'};watch.alternate=true");
-  assert.equal(run('cfg.bar'),'Server & soundtrack');
-  for(const [i,server,audio] of [[0,true,true],[1,true,false],[2,false,true],[3,false,false]]){
-    const html=run('cfg.bar=choices.bar['+i+'];controls()');
-    assert.equal(html.includes('data-action="server"'),server);
-    assert.equal(html.includes('data-action="playerLang"'),audio);
-    assert.match(run('playerSettingsContent()'),/playerLang.*Original.*server.*HD-1.*playerBrowser/);
-  }
+  run("watch.a={title:{english:'Test'}};watch.lang='sub';watch.source={name:'HD-1'};cfg.bar='Hide both'");
+  assert.match(run('watch.alternate=true;controls()'),/data-action="server".*HD-1/);
+  assert.doesNotMatch(run('controls()'),/playerLang|playerBrowser/);
+  assert.doesNotMatch(run('watch.alternate=false;controls()'),/data-action="server"/);
 });
 test('episode layouts share audio preference, availability fallback and four-digit numbers',()=>{
   const {run}=harness();
@@ -103,12 +94,24 @@ test('episode layouts share audio preference, availability fallback and four-dig
   assert.match(run("cfg.lang='dub';episodeButton({...ep,d:false,filler:true})"),/<small>Filler · Sub<\/small>/);
 });
 
-test('local Library and website remain available without an account prompt',()=>{
+test('website shortcuts are opt-in and independent from the local Library',()=>{
   const {run}=harness();
   const header=run('header()');
   assert.match(header,/page:Library/);
-  assert.match(header,/data-action="web"/);
+  assert.doesNotMatch(header,/data-action="web"/);
   const more=run("watch=null;state.page='More';content()");
-  const settings=run("sheet=(_,body)=>body;settings()");
+  const settings=run("let markup;sheet=(_,body)=>{markup=body};settings(null,'Connection');markup");
+  assert.match(settings,/data-action="showFallback"/);
+  assert.doesNotMatch(more+settings,/data-action="(?:web|open:)/);
+  assert.match(run('cfg.showFallback=true;header()'),/data-action="web"/);
+  assert.match(run("settings(null,'Connection');markup"),/data-action="web"/);
   assert.doesNotMatch(header+more+settings,/account|sign[ -]?in|signedHome|profile/i);
+});
+test('startup shows the spinner before the first script and uses a black launch screen',()=>{
+  const app=file=>readFileSync(join(__dirname,'../app',file));
+  const info=JSON.parse(app('appinfo.json'));
+  assert.equal(info.splashColor,'#000000');
+  const image=app(info.splashBackground);
+  assert.deepEqual([image.readUInt32BE(16),image.readUInt32BE(20)],[1920,1080]);
+  assert.match(app('index.html').toString(),/class="startup"[^>]*><div class="spinner"><\/div>[^]*<script src="tv.js"/);
 });
