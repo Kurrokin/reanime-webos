@@ -1,6 +1,14 @@
 # ReAnime tasks
 
-## Release · 1.0.7
+## Release · 1.0.8
+
+- [x] Dismiss provider settings when pointer clicks video outside the native gear menu without replacing the player or changing playback position/state.
+- [x] Keep gear-click dismissal working and preserve the separate hardware Back/OK reload-at-position path.
+- [x] Pass 24 automated tests and verify real Overgeared 1080p playback, settings dismissal, Quality → Auto, playing and paused states on OSE and LG C4 using inspector pointer input.
+- [x] Publish release 1.0.8.
+- [ ] Verify with a physical Magic Remote.
+
+## Release · 1.0.7 (historical)
 
 - [x] Add a 650 ms title-card hold menu for Magic Remote OK and pointer input.
 - [x] Include Go to title, My list add/remove, and relevant history actions in order.

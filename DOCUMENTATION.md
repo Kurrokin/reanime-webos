@@ -1,6 +1,6 @@
 # ReAnime for webOS
 
-ReAnime is an unofficial webOS TV client for browsing ReAnime's public catalog and opening episodes. The latest release is [1.0.7](https://github.com/Kurrokin/reanime-webos/releases/tag/v1.0.7). Repository: [Kurrokin/reanime-webos](https://github.com/Kurrokin/reanime-webos). It passed 22 automated tests and inspector-driven checks on OSE and LG C4. Physical remote input was not tested.
+ReAnime is an unofficial webOS TV client for browsing ReAnime's public catalog and opening episodes. The latest release is [1.0.8](https://github.com/Kurrokin/reanime-webos/releases/tag/v1.0.8). Repository: [Kurrokin/reanime-webos](https://github.com/Kurrokin/reanime-webos). It passed 24 automated tests and was verified on OSE and LG C4 with inspector pointer input. Physical remote input was not tested.
 
 ## Data and playback modes
 
@@ -23,7 +23,7 @@ The app has no sign-in or account shortcut. Library saves and watch history stay
 | Episode header | Shows the episode count, range, and audio options without clipping. The preferred available track is labeled **Dub** or **Sub**, with fallback to the other available track. |
 | Left / Right on timeline | Seek ten seconds. |
 | Playback bar seek buttons | −10 seconds, +10 seconds, and +30 seconds. |
-| Player settings gear | One pointer click opens the provider's settings directly. |
+| Player settings gear | One pointer click opens the provider's settings directly. Clicking the gear again closes settings. Clicking the video outside the native gear menu also dismisses settings in the same player while retaining playback position and playing or paused state. Hardware Back and OK follow a separate reload-at-position path. |
 | Provider settings | A pointer click on the gear opens them directly. Pointer input is required. Options vary by stream and can include Audio Tracks, subtitles, and quality. |
 | Playback website button | None. It is absent whether website fallback is enabled or not. |
 | Playback remote buttons | Green toggles TV controls. Yellow switches English dub and original audio when available. Blue toggles subtitles. Original audio can be a language other than Japanese. |
@@ -51,7 +51,7 @@ The emulator and LG C4 both passed the navigation, live 1080p playback and seek 
 
 ## Install and update
 
-The latest published release is [v1.0.7](https://github.com/Kurrokin/reanime-webos/releases/tag/v1.0.7). Install its IPK with webOS Dev Manager or the webOS CLI, for example `ares-install -d <device-name> <release-ipk-path>`. Configure the device with `ares-setup-device` first if it is not already configured.
+The latest published release is [v1.0.8](https://github.com/Kurrokin/reanime-webos/releases/tag/v1.0.8). Install its IPK with webOS Dev Manager or the webOS CLI, for example `ares-install -d <device-name> <release-ipk-path>`. Configure the device with `ares-setup-device` first if it is not already configured.
 
 Updates are offered from the in-app update screen. The Homebrew Channel option uses the repository feed at [repository.json](https://raw.githubusercontent.com/Kurrokin/reanime-webos/main/repository.json). Alternatively, download a newer IPK from GitHub Releases and install it with webOS Dev Manager or `ares-install`.
 

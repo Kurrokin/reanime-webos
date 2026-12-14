@@ -1,4 +1,15 @@
-# ReAnime 1.0.7 handoff
+# ReAnime 1.0.8 handoff
+
+Version 1.0.8 is published. Version 1.0.7 notes remain below as historical records.
+
+## Provider settings dismissal fix
+
+- All 24 automated tests passed.
+- On OSE and LG C4, installed version 1.0.8 and played real Overgeared episode 1 at 1920 × 1080. Inspector pointer input clicked video outside the native gear menu multiple times. The same iframe remained active, playback position was retained, playback continued when playing and stayed paused when paused.
+- Quality → Auto and closing settings with the gear both worked. Hardware Back and OK continue to use the separate reload-at-position path and are outside this pointer fix.
+- Inputs were simulated through the inspector. No physical remote was tested. The TV was returned to Home after restoring the library and preferences.
+
+# ReAnime 1.0.7 handoff (historical)
 
 Version 1.0.7 is published. The 1.0.6 and earlier notes remain below as historical records.
 

@@ -1,6 +1,6 @@
 # ReAnime for webOS
 
-Unofficial webOS TV client for ReAnime. The latest release is [1.0.7](https://github.com/Kurrokin/reanime-webos/releases/tag/v1.0.7). The catalog uses public site HTML without an API key or app backend. Full-screen playback uses ReAnime’s `/api/flix/` endpoint to locate the embedded player. Version 1.0.7 passed 22 automated tests and inspector-driven checks on OSE and LG C4. No physical remote was tested.
+Unofficial webOS TV client for ReAnime. The latest release is [1.0.8](https://github.com/Kurrokin/reanime-webos/releases/tag/v1.0.8). The catalog uses public site HTML without an API key or app backend. Full-screen playback uses ReAnime’s `/api/flix/` endpoint to locate the embedded player. Version 1.0.8 passed 24 automated tests and was verified on OSE and LG C4 with inspector pointer input. No physical remote was tested.
 
 ## Install
 
@@ -27,7 +27,7 @@ The app opens on a black background with a small red spinner while the catalog l
 
 In **Settings → Connection**, **Show website fallback** is off by default. When off, website shortcuts and external browser fallbacks are hidden. Domain switching and GitHub actions remain available. When enabled, website shortcuts and external browser fallbacks appear. Neither setting adds a website button to the playback menu.
 
-The episode bar has −10s, +10s and +30s seeks. Left and Right on the timeline still seek ten seconds. When an alternate server is available, select it directly on the bar. Use the pointer to click the gear once to open the provider's settings. The provider menu contains stream options such as Audio Tracks, subtitles, and quality, depending on the stream. Provider settings require the pointer. English audio is selected by default. The recommended subtitle size is 50%, stored separately by the embedded player. The playback menu has no website button, even when website fallback is enabled. Use Back to leave playback after confirmation.
+The episode bar has −10s, +10s and +30s seeks. Left and Right on the timeline still seek ten seconds. When an alternate server is available, select it directly on the bar. Use the pointer to click the gear once to open the provider's settings. Click the video outside the native gear menu to dismiss settings in the same player while retaining position and play or pause state. Clicking the gear also closes settings. Hardware Back and OK use a separate reload-at-position path. The provider menu contains stream options such as Audio Tracks, subtitles, and quality, depending on the stream. Provider settings require the pointer. English audio is selected by default. The recommended subtitle size is 50%, stored separately by the embedded player. The playback menu has no website button, even when website fallback is enabled. Use Back to leave playback after confirmation.
 
 The app can switch among `reanime.cz`, `reanime.bz`, `reanime.wtf`, and `reanime.to`. GitHub actions remain available whether website fallback is enabled or not. Bug reports open a public GitHub issue draft for review.
 

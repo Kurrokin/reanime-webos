@@ -2,7 +2,13 @@
 
 Use [the issue form](https://github.com/Kurrokin/reanime-webos/issues/new?template=bug.yml) for new reports. Include the app and webOS versions, selected mirror, reproduction steps, expected behavior and actual behavior. Omit personal information and credentials.
 
-## Version 1.0.7 status
+## Version 1.0.8 status
+
+- Fixed pointer dismissal of provider settings. Clicking video outside the native gear menu closes settings in the same player while retaining position and playing or paused state. Clicking the gear to close also works.
+- Hardware Back and OK use a separate reload-at-position path and are not part of this fix.
+- All 24 automated tests passed. OSE and LG C4 checks used inspector pointer input with real Overgeared episode 1 at 1920 × 1080. No physical remote was tested. See `HANDOFF.md` for details.
+
+## Version 1.0.7 status (historical)
 
 - All 22 automated tests passed. Inspector-simulated title-card actions and playback color buttons were checked on OSE and LG C4. Physical remote input was not tested. No new defects have been reported.
 
