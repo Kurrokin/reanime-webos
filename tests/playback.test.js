@@ -18,7 +18,7 @@ function harness(){
   const context=vm.createContext({
     document:{querySelector:s=>s==='.track'?bar:node,addEventListener:(k,f)=>listeners[k]=f},
     history:{state:{tvControls:true}},window:{addEventListener(){}},addEventListener(){},
-    localStorage:{getItem(){return null}},console
+    localStorage:{getItem(){return null}},setTimeout(){},clearTimeout(){},console
   });
   const run=expr=>vm.runInContext(expr,context);
   run(source.slice(0,source.lastIndexOf("navigate('Home',{},'root');")));
@@ -123,17 +123,14 @@ test('title menu is ordered and changes with membership and recent history',()=>
   assert.deepEqual(actions(),['open','list']);
   assert.match(run("titleActions(item)"),/Go to title.*Add to My list/);
   run("saved=[item];historyList=[{...item,time:123}]");
-  assert.deepEqual(actions(),['open','list','recent','continue']);
-  assert.match(run("titleActions(item)"),/Remove from My list.*Remove from Recently watched.*Remove from Continue watching/);
+  assert.deepEqual(actions(),['open','list','recent']);
+  assert.match(run("titleActions(item)"),/Remove from My list.*Remove from Continue watching\/Recently watched/);
   run('historyList[0].hideContinue=true');
   assert.deepEqual(actions(),['open','list','recent']);
 });
-test('removing Continue watching retains resume. Removing history clears both for one title',()=>{
+test('one history action clears both lists for one title',()=>{
   const {run}=harness();
-  run("notify=()=>{};save=()=>{};state.page='Discover';const a={anime_id:'a',time:42},b={anime_id:'b'};saved=[a];historyList=[a,b];menuTitle=a;chooseTitleAction('continue')");
-  assert.equal(run("continueItems().map(x=>x.anime_id).join()"),'b');
-  assert.equal(run('historyList[0].time'),42);
-  run("historyList[0].hideContinue=false;menuTitle=a;chooseTitleAction('recent')");
+  run("notify=()=>{};save=()=>{};state.page='Discover';const a={anime_id:'a',time:42},b={anime_id:'b'};saved=[a];historyList=[a,b];menuTitle=a;chooseTitleAction('recent')");
   assert.equal(run("historyList.map(x=>x.anime_id).join()"),'b');
   assert.equal(run("continueItems().map(x=>x.anime_id).join()"),'b');
   assert.equal(run('saved[0].anime_id'),'a');
@@ -141,7 +138,7 @@ test('removing Continue watching retains resume. Removing history clears both fo
 test('color buttons act once per press, only in active playback',()=>{
   const {run}=harness();
   run("const prior=player.querySelector, calls=[];let hidden=false;player.querySelector=s=>s==='.controls'?{classList:{contains:()=>hidden}}:prior(s);hideControls=()=>{hidden=true;calls.push('hide')};showControls=()=>{hidden=false;calls.push('show')};swapSoundtrack=()=>calls.push('audio');toggleCaptions=()=>calls.push('captions')");
-  run("for(const keyCode of [404,404,405,406]){remoteColor({keyCode,preventDefault(){}});remoteColor({keyCode,repeat:true,preventDefault(){}})}");
+  run("for(const keyCode of [404,404,405,406]){remoteColor({keyCode,preventDefault(){}});remoteColor({keyCode,repeat:true,preventDefault(){}});releaseGreen({keyCode})}");
   assert.equal(run("calls.join()"),'hide,show,audio,captions');
   assert.equal(run("watch=null;remoteColor({keyCode:405})"),false);
 });
@@ -178,4 +175,11 @@ test('settings changes and stale or background status events do not restart play
   assert.equal(run("document.hidden=false;watch.menuTap.until=0;dismissVideoTap('Paused')"),false);
   assert.equal(run('watch.settings'),true);
   assert.deepEqual(commands,[]);
+});
+
+test('held green toggles player settings exactly once per press',()=>{
+  const {run}=harness();
+  run("let fire,toggles=0;setTimeout=fn=>{fire=fn};clearTimeout=()=>{};player.querySelector=s=>s==='.controls'?{}:null;togglePlayerMenu=()=>toggles++");
+  run("for(let i=0;i<2;i++){const e={keyCode:404,preventDefault(){}};remoteColor(e);remoteColor({...e,repeat:true});fire();releaseGreen(e)}");
+  assert.equal(run('toggles'),2);
 });

@@ -1,5 +1,11 @@
 # ReAnime for webOS
 
+## 1.0.9 · December 14, 2026
+
+The More tab is gone. Its catalog shortcuts are in Settings → Browse. Select Aurora Liquid Glass under Appearance for matching launcher materials. Opening uses a composited red spinner. Tap Green for the controls or hold it for 650 ms to toggle player settings during episode playback. The provider’s own gear still requires the pointer. Hold OK on a title and choose **Remove from Continue watching/Recently watched** to clear both lists and its resume position. My list is unchanged.
+
+All 25 local tests passed. The C4 installer reported success. No TV or emulator tests were run for this version.
+
 ReAnime is an unofficial webOS TV client for browsing ReAnime's public catalog and opening episodes. The latest release is [1.0.8](https://github.com/Kurrokin/reanime-webos/releases/tag/v1.0.8). Repository: [Kurrokin/reanime-webos](https://github.com/Kurrokin/reanime-webos). It passed 24 automated tests and was verified on OSE and LG C4 with inspector pointer input. Physical remote input was not tested.
 
 ## Data and playback modes
@@ -33,7 +39,7 @@ The app has no sign-in or account shortcut. Library saves and watch history stay
 
 Hold Magic Remote OK for 650 ms on a focused title or press and hold that title with the pointer. Pointer hover alone does not open the menu. Featured Watch, Details, and My list controls are included. Short presses retain their existing actions.
 
-The menu order is **Go to title**, **Add to My list** or **Remove from My list**, then a relevant history action. Go to title opens the title's main page without playing. **Remove from Recently watched** clears only that title's local history and resume progress and removes it from Continue watching. **Remove from Continue watching** hides it from Home and Up next but keeps history and resume progress until it is played again. Actions affect only the selected title. Back dismisses the menu.
+Title actions start with Go to title and My list. The combined removal action clears both history surfaces for one title.
 
 Auto play starts a manually opened episode immediately. Auto next episode advances after a countdown in the last 12 seconds. You can cancel the countdown. Auto skip requests intro and outro skips when the episode has chapter markers.
 

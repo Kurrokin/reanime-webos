@@ -159,15 +159,6 @@ iframe{border:none;width:100%;height:100%}
 .subSettings{margin:.7rem 0 .8rem 1.2rem;border-left:2px solid var(--line);padding-left:1.2rem}
 .subSettings .setting{font-size:1.12rem;padding:.9rem 1.05rem}
 .subSettings .setting small{font-size:1rem}
-body.aurora{--bg:#080f19;--hot:#89ffda;--panel:#152838be;--line:#c4fdff44;background:radial-gradient(ellipse at 80% 5%,#1c6066,transparent 60%),linear-gradient(145deg,#12152e 12%,#14173b 44%,#164357 70%,#121a2e)}
-.aurora #app:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 18% 85%,#7534fc44,transparent 47%),radial-gradient(ellipse at 68% 41%,#33ffd935,transparent 46%)}
-.aurora .sheet,.aurora .hero .copy,.aurora .line,.aurora .setting,.aurora .round,.aurora .btn:not(.primary):not(.selected){border:1px solid #cff6ff57;background:linear-gradient(125deg,#f1fdff26,#8be2ff07 37%,#a6f6ff13 76%,#c7fbff26),#0c1d308f;backdrop-filter:saturate(180%) blur(34px);box-shadow:inset 0 2px 2px #f7ffff36,inset 0 -1px 2px #aaf9ff33,0 .7rem 2rem #04071731}
-.aurora .sheet{background-color:#0c182edb}
-.aurora .btn,.aurora .pic,.aurora .card,.aurora .setting{border-radius:1.4rem}
-.aurora .primary{background:linear-gradient(120deg,#9bffe1,#97e1ff);box-shadow:inset 0 .1rem .2rem #fff7,0 0 1.6rem #66f8c333}
-.aurora .hero .shade{background:linear-gradient(0deg,#101a3166,transparent 36%),linear-gradient(95deg,#050717c9,transparent 90%)}
-.aurora .hero .art{mask-image:linear-gradient(#000 65%,transparent)}
-.aurora .shelf-head{color:white;text-shadow:0 .16rem .4rem #0006}
 .theater:not(.glass){--hot:#ff3647;--bg:#100f12}
 .theater .hero{min-height:35rem}
 .theater .hero h1{font-weight:850;text-transform:uppercase;font-size:3.65rem}

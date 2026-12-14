@@ -1,6 +1,12 @@
 # ReAnime for webOS
 
-Unofficial webOS TV client for ReAnime. The latest release is [1.0.8](https://github.com/Kurrokin/reanime-webos/releases/tag/v1.0.8). The catalog uses public site HTML without an API key or app backend. Full-screen playback uses ReAnime’s `/api/flix/` endpoint to locate the embedded player. Version 1.0.8 passed 24 automated tests and was verified on OSE and LG C4 with inspector pointer input. No physical remote was tested.
+## 1.0.9 · December 14, 2026
+
+The More tab is gone. Its catalog shortcuts are in Settings → Browse. Select Aurora Liquid Glass under Appearance for matching launcher materials. Opening uses a composited red spinner. Tap Green for the controls or hold it for 650 ms to toggle player settings during episode playback. The provider’s own gear still requires the pointer. Hold OK on a title and choose **Remove from Continue watching/Recently watched** to clear both lists and its resume position. My list is unchanged.
+
+All 25 local tests passed. The C4 installer reported success. No TV or emulator tests were run for this version.
+
+Unofficial webOS TV client for ReAnime. The latest release is [1.0.9](https://github.com/Kurrokin/reanime-webos/releases/tag/v1.0.9). The catalog uses public site HTML without an API key or app backend. Full-screen playback uses ReAnime’s `/api/flix/` endpoint to locate the embedded player.
 
 ## Install
 
@@ -31,7 +37,7 @@ The episode bar has −10s, +10s and +30s seeks. Left and Right on the timeline 
 
 The app can switch among `reanime.cz`, `reanime.bz`, `reanime.wtf`, and `reanime.to`. GitHub actions remain available whether website fallback is enabled or not. Bug reports open a public GitHub issue draft for review.
 
-Hold Magic Remote OK for 650 ms on a focused title or press and hold that title with the pointer. This opens its action menu. Pointer hover alone does not open it. Featured Watch, Details, and My list controls are included. A short press keeps its existing action. The menu order starts with **Go to title**, then **Add to My list** or **Remove from My list**, followed where relevant by a history action. **Go to title** opens the title page without playing. **Remove from Recently watched** clears that title's local resume history and removes it from Continue watching. **Remove from Continue watching** hides it from Home and Up next while keeping its history and resume position until it is played again. These actions affect only the selected title. Back dismisses the menu.
+Hold OK or hold the pointer on a title for 650 ms to open title actions. The single history action clears the resume position for that title.
 
 During playback, Green toggles TV controls, Yellow switches English dub and original audio when available, and Blue toggles subtitles. Original audio can be a language other than Japanese.
 

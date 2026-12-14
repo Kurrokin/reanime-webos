@@ -1,7 +1,7 @@
 'use strict';
 const $=s=>document.querySelector(s);
 const app=$('#app'), overlay=$('#overlay'), player=$('#player');
-const repo='https://github.com/Kurrokin/reanime-webos', version='1.0.8';
+const repo='https://github.com/Kurrokin/reanime-webos', version='1.0.9';
 const domains=['reanime.cz','reanime.bz','reanime.wtf','reanime.to'];
 const paths={
   episodes:'M4 5h16v11H4zM7 20h10',previous:'M5 5v14m14-14-11 7 11 7z',skip:'M19 5v14M5 5l11 7-11 7z',
@@ -19,7 +19,7 @@ const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="'+(k==='play'?'
 
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clean=x=>String(x||'').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();
-function load(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}}
+function load(k,d){try{const value=JSON.parse(localStorage.getItem(k));return Array.isArray(d)?(Array.isArray(value)?value.filter(x=>x&&typeof x==='object'):d):value??d}catch{return d}}
 function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{notify('TV storage is full')}}
 const cfg=Object.assign({showFallback:false,theme:'Midnight',layout:'Cinema',episodeLayout:'Classic',host:domains[0],lang:'dub',size:50,auto:true,autoplay:true,skip:false,titles:'English'},load('preferences',{}));
 let refreshTask,foregroundTimer,scanGeneration=0;
@@ -73,7 +73,7 @@ const head=t=>'<div class="kicker">'+esc(t)+'</div>';
 const empty=(h,t)=>'<div class="empty"><h2>'+esc(h)+'</h2><p>'+esc(t)+'</p></div>';
 const chosen=(a,label,on)=>btn(a,esc(label),'btn chip '+(on?'selected':''));
 function header(clear=false){
-  return '<header class="'+(clear?'':'solid')+'"><nav>'+['Home','Discover','Schedule','Library','More'].map(p=>btn('page:'+p,p,state.page===p?'active':'')).join('')+'</nav><div class="tools">'+round('search','search','Search')+round('refresh','refresh','Refresh catalog and episodes')+(cfg.showFallback?round('web','globe','Open ReAnime website'):'')+round('settings','settings','Settings')+'</div></header>';
+  return '<header class="'+(clear?'':'solid')+'"><nav>'+['Home','Discover','Schedule','Library'].map(p=>btn('page:'+p,p,state.page===p?'active':'')).join('')+'</nav><div class="tools">'+round('search','search','Search')+round('refresh','refresh','Refresh catalog and episodes')+(cfg.showFallback?round('web','globe','Open ReAnime website'):'')+round('settings','settings','Settings')+'</div></header>';
 }
 function reduceAnime(a){const {anime_id,title,cover_image,banner_image,season_year,format,average_score,subbed,dubbed,anilist_id,mal_id,episode}=a;return {anime_id,title,cover_image,banner_image,season_year,format,average_score,subbed,dubbed,anilist_id,mal_id,episode}}
 function toggle(a){
@@ -106,8 +106,7 @@ function titleActions(item){
   const choice=(key,glyph,label)=>btn('titleMenu:'+key,icon(glyph)+esc(label),'setting titleChoice');
   return choice('open','info','Go to title')+
     choice('list',listed?'check':'plus',listed?'Remove from My list':'Add to My list')+
-    (recent?choice('recent','close','Remove from Recently watched'):'')+
-    (recent&&!recent.hideContinue?choice('continue','close','Remove from Continue watching'):'');
+    (recent?choice('recent','close','Remove from Continue watching/Recently watched'):'');
 }
 function openTitleMenu(item){
   menuTitle=item;
@@ -129,12 +128,11 @@ function chooseTitleAction(choice){
   }else{
     const recent=historyList.find(same);
     if(!recent)return;
-    if(choice==='recent')historyList=historyList.filter(x=>!same(x));
-    else if(choice==='continue')recent.hideContinue=true;
-    else return;
+    if(choice!=='recent')return;
+    historyList=historyList.filter(x=>!same(x));
     save('recent',historyList);
-    notify(choice==='recent'?'Removed from Recently watched and Continue watching':'Removed from Continue watching');
-    if(state.page==='Library'&&(state.tab!==1||choice==='continue'))return;
+    notify('Removed from Continue watching and Recently watched');
+    if(state.page==='Library'&&state.tab!==1)return;
     if(state.page!=='Home'&&state.page!=='Library'&&state.page!=='Detail')return;
   }
   // A deleted card cannot regain focus. Prefer its neighbour or the active tab.
@@ -244,7 +242,7 @@ function content(){
   if(p==='Discover')body=discover();
   if(p==='Schedule')body+='<div class="row"><p>ReAnime release times '+esc(d.date||'')+'</p>&nbsp;'+(cfg.showFallback?btn('open:schedule','Weekly schedule '+icon('external'),'btn chip'):'')+'</div>'+grid(d.items);
   if(p==='Library')body+='<div class="actions">'+chosen('tab:0','My list',!state.tab)+chosen('tab:1','Recently watched',state.tab===1)+chosen('tab:2','New releases',state.tab===2)+(state.tab===1&&historyList.length?btn('clear','Clear history','btn chip'):'')+'</div>'+(state.tab===2?(updatesList.length?grid(updatesList):empty('You’re up to date','New titles and episodes will appear here after a refresh.')):(state.tab?historyList:saved).length?grid(state.tab?historyList:saved):empty(state.tab?'No episodes yet':'Save a series for later',state.tab?'Episodes you play on this TV will appear here.':'Choose “My list” on a title to find it here.'));
-  if(p==='More')body+='<section class="list">'+setting('page:News','News')+setting('page:Community','Community')+(cfg.showFallback?links.map(([name,url])=>setting('open:'+url,name,'Website')).join(''):'')+setting('settings','Settings')+'</section>';
+
   if(p==='News'||p==='Community'){
     const base=p.toLowerCase();
     const more=cfg.showFallback?setting('open:'+base,'Open '+p+' on ReAnime','Website'):'';
@@ -313,7 +311,7 @@ async function scanLibrary(){
   let changed=false;
   // One request at a time so playback and navigation retain priority.
   for(const item of items){
-    if(generation!==scanGeneration||document.hidden)break;
+    if(generation!==scanGeneration||document.hidden||watch)break;
     try{
       const fresh=await read({kind:'counts',id:item.anime_id,single:true});
       if(generation!==scanGeneration)return;
@@ -362,7 +360,7 @@ async function refreshCatalog(manual=false){
 function onForeground(){
   if(watch)showControls();
   clearTimeout(foregroundTimer);
-  foregroundTimer=setTimeout(()=>{if(!document.hidden&&state.ready)refreshCatalog()},250);
+  foregroundTimer=setTimeout(()=>{if(!document.hidden&&state.ready&&!watch)refreshCatalog()},250);
 }
 function loading(){
   if(state.page==='Home'&&!homeData){
@@ -401,7 +399,7 @@ async function navigate(page,extra={},mode='push'){
     if(extra.play)startEpisode(extra.ep||resumeNumber());
   }catch(e){
     if(id!==serial)return;
-    if(page==='Home'&&(homeData=load('catalog',null))){state.ready=true;render();notify('Showing saved titles. Check your connection.');return}
+    if(page==='Home'&&(homeData=load('catalog',null))&&Array.isArray(homeData.trending)&&homeData.trending.length){state.ready=true;render();notify('Showing saved titles. Check your connection.');return}
     state.failure=e.message;loadError();
 
   }
@@ -429,6 +427,7 @@ function settings(sel,open){
   const groups=[
     ['Appearance',cfg.layout+' · '+cfg.theme,setting('layout','Home layout',cfg.layout)+setting('episodeLayout','Episode layout',cfg.episodeLayout)+setting('theme','Theme',cfg.theme)+setting('titles','Title language',cfg.titles)],
     ['Playback',cfg.lang==='dub'?'English dub':'Original audio',setting('audio','Soundtrack',cfg.lang==='dub'?'English':'Original')+setting('size','Subtitle size','50% setup')+setting('autoplay','Auto play',toggleLabel('autoplay'))+setting('auto','Auto next episode',toggleLabel('auto'))+setting('skip','Skip intro & outro',toggleLabel('skip'))],
+    ['Browse','Catalog',setting('page:News','News')+setting('page:Community','Community')+(cfg.showFallback?links.map(([name,url])=>setting('open:'+url,name,'Website')).join(''):'')],
     ['Connection',host,setting('showFallback','Show website fallback',toggleLabel('showFallback'))+setting('domains','ReAnime domain',host)+setting('refresh','Refresh catalog',lastSync?new Date(lastSync).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):'')+(cfg.showFallback?setting('web','Open website'):'')],
     ['About','Version '+version,setting('updates','Check for updates')+setting('report','Report a bug')+'<p>Unofficial TV client. Your local list and viewing history stay on this TV.</p>']
   ];
@@ -514,17 +513,47 @@ function hideControls(){
   clearTimeout(controlsTimer);
   bar.classList.add('hide');player.classList.add('quiet');clearPreview();focusTimeline();
 }
+function togglePlayerMenu(){
+  if(watch.settings)return leaveSettings();
+  if(overlay.innerHTML){closeSheet();showControls();return}
+  clearTimeout(controlsTimer);
+  sheet('Player settings',setting('wheel:audio','Soundtrack',watch.source?.lang||'')+
+    setting('wheel:captions','Toggle subtitles')+setting('wheel:server','Change server',watch.source?.name||'')+
+    setting('wheel:auto','Auto next episode',cfg.auto?'On':'Off')+setting('wheel:close','Done'));
+}
+let greenPress;
+function cancelGreen(){
+  if(greenPress)clearTimeout(greenPress.timer);
+  greenPress=null;
+}
+function releaseGreen(ev){
+  if(!greenPress||(ev.keyCode!==404&&ev.key!=='ColorF1Green'))return;
+  const press=greenPress;
+  cancelGreen();
+  if(press.long||!watch||watch!==press.owner||watch.quality||watch.settings||watch.closing||overlay.innerHTML)return;
+  const bar=player.querySelector('.controls');
+  if(bar?.classList.contains('hide'))showControls();else if(bar)hideControls();
+}
+document.addEventListener('keyup',releaseGreen);
+window.addEventListener('blur',cancelGreen);
+document.addEventListener('visibilitychange',cancelGreen);
 function remoteColor(ev){
   const key=ev.keyCode||({ColorF1Green:404,ColorF2Yellow:405,ColorF3Blue:406})[ev.key];
   if(!watch||![404,405,406].includes(key))return false;
   ev.preventDefault();
-  if(ev.repeat||watch.closing||watch.quality||watch.settings||watch.reloading)return true;
-  const bar=player.querySelector('.controls');
-  if(!bar||player.querySelector('.transitionView:not(.leaving)'))return true;
+  if(ev.repeat||watch.closing||watch.reloading)return true;
+  if(!player.querySelector('.controls')||player.querySelector('.transitionView:not(.leaving)'))return true;
   if(key===404){
-    if(bar.classList.contains('hide'))showControls();else hideControls();
-  }else if(key===405)swapSoundtrack();
-  else toggleCaptions();
+    if(greenPress)return true;
+    const press=greenPress={owner:watch,long:false};
+    press.timer=setTimeout(()=>{
+      if(press!==greenPress||watch!==press.owner||watch.closing||watch.reloading)return;
+      press.long=true;
+      togglePlayerMenu();
+    },650);
+  }else if(!watch.quality&&!watch.settings&&!overlay.innerHTML){
+    if(key===405)swapSoundtrack();else toggleCaptions();
+  }
   return true;
 }
 function showControls(){
@@ -797,6 +826,15 @@ function back(){
 function action(key){
   const [a,v,w]=key.split(':');
   if(watch){
+    if(overlay.innerHTML){
+      closeSheet();showControls();
+      if(a!=='wheel')return;
+      if(v==='audio')return swapSoundtrack();
+      if(v==='captions')return toggleCaptions();
+      if(v==='server')return switchServer();
+      if(v==='auto'){cfg.auto=!cfg.auto;save('preferences',cfg);checkNext()}
+      return;
+    }
     if(watch.settings)return;
     if(watch.closing){if(a==='stay')stay();if(a==='leave')endPlayer();return}
     showControls();
@@ -881,10 +919,16 @@ function action(key){
   }
 }
 function move(code){
-  const root=watch?player:overlay.innerHTML?overlay:app;
+  const root=overlay.innerHTML?overlay:watch?player:app;
   const el=document.activeElement;
   if(!root.contains(el))return focus(root.querySelector('button'));
-  const r=el.getBoundingClientRect(),horizontal=code===37||code===39,sign=code===37||code===38?-1:1;
+  const horizontal=code===37||code===39,sign=code===37||code===38?-1:1;
+  // Moving along a shelf should not measure every poster on the page.
+  if(horizontal&&el.parentElement?.matches('.rail')){
+    const next=sign<0?el.previousElementSibling:el.nextElementSibling;
+    if(next?.matches('button:not([disabled])'))return focus(next);
+  }
+  const r=el.getBoundingClientRect();
   // A pinned range selector can overlap earlier rows. Traverse the actual grid.
   if(!horizontal&&el.closest('.episodes .list')){
     const grid=el.parentElement,items=Array.from(grid.children);
@@ -934,6 +978,12 @@ document.addEventListener('keydown',ev=>{
     if(k!==40&&k!==38&&!(k===39&&ev.target.selectionEnd===ev.target.value.length))return;
   }
   if(watch){
+    if(overlay.innerHTML){
+      ev.preventDefault();
+      if(k===13&&!ev.repeat)document.activeElement.click();
+      if(k>=37&&k<=40)move(k);
+      return;
+    }
     if(watch.settings){ev.preventDefault();if(k===13&&!ev.repeat)leaveSettings();return}
     if(watch.closing){
       ev.preventDefault();
